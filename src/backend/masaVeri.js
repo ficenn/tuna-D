@@ -122,8 +122,11 @@ async function ayarYaz(id, alanlar, aktor) {
 
 // --- YZ ayarı ve kullanım ---
 
-// Aylık YZ sınırı pilotta sabit (Tuna, 30 Kas): maliyeti biz ödüyoruz, psikolog
-// değiştiremez. HapAyarlari'nda eskiden kalan aylikSinirTL değeri yok sayılır.
+// Aylık YZ sınırı (Tuna, 30 Kas): varsayılan olarak sabit 100 TL; psikolog
+// değiştiremez (pilotta maliyeti biz ödüyoruz). Yalnızca HapAyarlari 'yz'
+// kaydında sinirSerbest = true olan sitede (tuna:D, test) sınır Ayarlar'dan
+// değişir. Alan kalıpta yok; kalıptan açılan kopyalar böylece sabit başlar.
+// Alanı yalnızca biz CMS'ten yazarız, hiçbir arka uç işlemi yazmaz.
 export const YZ_VARSAYILAN_SINIR_TL = 100;
 // Kişi başı günlük soru sınırı (12-13 Kasım, Tuna ile): bir kişi, kötüye
 // kullanımla ya da takılan bir döngüyle aylık sınırı herkes için bitiremesin.
@@ -150,7 +153,8 @@ function gunlukSayi(kayit, kisi, simdi) {
 export async function yzDurumu(simdi = new Date(), kisi = null) {
   const a = await ayarGetir('yz');
   const k = await yzKullanimi(simdi);
-  const sinir = YZ_VARSAYILAN_SINIR_TL;
+  const serbest = !!(a && a.sinirSerbest);
+  const sinir = serbest && Number(a.aylikSinirTL) > 0 ? Number(a.aylikSinirTL) : YZ_VARSAYILAN_SINIR_TL;
   const gunlukSinir = a && Number(a.gunlukKisiSiniri) > 0 ? Number(a.gunlukKisiSiniri) : YZ_GUNLUK_KISI_VARSAYILAN;
   const bugunKisi = gunlukSayi(k.kayit, kisi, simdi);
   const girdiToplam = k.kayit ? Number(k.kayit.girdiToken) || 0 : 0;
@@ -163,6 +167,7 @@ export async function yzDurumu(simdi = new Date(), kisi = null) {
     enBuyukGirdi: k.kayit ? Number(k.kayit.enBuyukGirdi) || 0 : 0,
     etkin: !!(a && a.etkin),
     aylikSinirTL: sinir,
+    sinirSabit: !serbest,
     buAyTL: Math.round(k.tahminiTL * 100) / 100,
     buAyIstek: k.istek,
     sinirDoldu: k.tahminiTL >= sinir,
@@ -182,9 +187,14 @@ export async function yzGunlukSiniriAyarla(n, aktor) {
   return yzDurumu();
 }
 
-// Sınır sabit (yukarıda). Eski gömülü sayfa hâlâ çağırabilir diye hata vermez:
-// hiçbir şey yazmadan durumu döndürür, ardından gelen ayarlar kaydedilir.
-export async function yzSiniriAyarla() {
+// Sınır sabitse (yukarıda) hiçbir şey yazmaz ve hata vermez: eski gömülü
+// sayfa hâlâ çağırabilir, ardından gelen ayarlar yine kaydedilsin.
+export async function yzSiniriAyarla(tl, aktor) {
+  const a = await ayarGetir('yz');
+  if (!(a && a.sinirSerbest)) return yzDurumu();
+  const n = Number(tl);
+  if (!Number.isFinite(n) || n < 10 || n > 500) throw new Error('Aylık sınır 10 ile 500 TL arasında olmalı.');
+  await ayarYaz('yz', { aylikSinirTL: Math.round(n) }, aktor);
   return yzDurumu();
 }
 
