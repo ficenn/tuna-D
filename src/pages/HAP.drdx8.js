@@ -18,7 +18,8 @@
 //   panel → sayfa: { tip: 'yeniIs' }                             → formu aç ve oraya kaydır
 //   panel → sayfa: { tip: 'panelBasinaKaydir' }                  → panelin başına kaydır
 //   panel → sayfa: { tip: 'kopyala', metin }                     → panoya kopyala (panel kendisi yapamazsa)
-//   sayfa → panel: { tip: 'panelVerisi', veri } / { tip: 'panelHata', hata }
+//   sayfa → panel: { tip: 'panelVerisi', veri, mobil } / { tip: 'panelHata', hata }
+//     mobil: telefonda masa bağlantıları gizlenir (Fatoş, 29 Kas)
 //   sayfa → panel: { tip: 'isDetayiSonuc', isId, basarili, veri | hata }
 //   sayfa → panel: { tip: 'islemSonuc', basarili, mesaj | hata }
 //   sayfa → panel: { tip: 'secenekler', veri }
@@ -79,6 +80,9 @@ const DIL = 'tr';             // İngilizce 21 Kasım'dan sonra (masa sayfası M
 let masaVar = false;
 let gorunum = 'panel';        // 'panel' | 'masa'
 let aktifMasa = null;
+// Telefonda yalnızca Kontrol Paneli (Fatoş, 29 Kas): masa sayfaları telefona
+// sığmıyor; ?masa=… yok sayılır, masa açılmaz, panel masa bağlantılarını gizler.
+const MOBIL = wixWindowFrontend.formFactor === 'Mobile';
 let bekleyenDevir = null;     // "Masaya sor" zarfı; hedef masa açılınca bir kez gider
 
 // Devir zarfı (27 Kas): masalar arası taşınan soru ve konuşma. Burada süzülür;
@@ -157,7 +161,7 @@ async function masaVerisiGonder() {
 
 // Masa görünümüne geç: panel ve form kapanır, masa sayfası açılır.
 async function masayaGec(kod) {
-  if (!masaVar || !MASA_KODLARI.includes(kod)) return;
+  if (MOBIL || !masaVar || !MASA_KODLARI.includes(kod)) return;
   aktifMasa = kod;
   gorunum = 'masa';
   wixLocationFrontend.queryParams.remove(['is']);
@@ -188,7 +192,7 @@ async function panelVerisiGonder() {
       panele({ tip: 'panelHata', hata: yetkiMetni(), giris: !authentication.loggedIn() });
       return;
     }
-    panele({ tip: 'panelVerisi', veri });
+    panele({ tip: 'panelVerisi', veri, mobil: MOBIL });
   } catch (hata) {
     console.error('Kontrol Paneli verisi yüklenemedi:', hata);
     // Oturumsuz ziyaretçide Wix çağrıyı doğrudan reddeder (webMethod: SiteMember),
@@ -453,7 +457,8 @@ $w.onReady(function () {
   // Masa sayfası: ?masa=… ile gelindiyse panel ve form kapalı, masa açık başlar.
   masaVar = varMi(MASA);
   const istenenMasa = String((wixLocationFrontend.query || {}).masa || '').trim();
-  if (masaVar && MASA_KODLARI.includes(istenenMasa)) {
+  if (MOBIL && istenenMasa) wixLocationFrontend.queryParams.remove(['masa']);
+  if (masaVar && !MOBIL && MASA_KODLARI.includes(istenenMasa)) {
     gorunum = 'masa';
     aktifMasa = istenenMasa;
     if (panelVar) $w(PANEL).collapse();

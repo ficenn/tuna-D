@@ -460,9 +460,9 @@ body{background:
 .menu a[aria-current="page"]{background:var(--ana-acik);box-shadow:inset 3px 0 0 var(--ana)}
 .menu .renk{width:10px;height:10px;border-radius:4px}
 /* Maskot menünün altındaki boşlukta, büyük (Fatoş, 27 Kas: işletme logosuyla üstte yarışmasın). */
-.menu-maskot{margin-top:auto;flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:flex-end;padding:16px 0 12px}
+.menu-maskot{margin-top:28px;flex:0 1 auto;min-height:0;display:flex;justify-content:center;align-items:flex-start;padding:0 0 12px} /* 28 Kas (Fatoş): modüllerin hemen altında; en altta yarım kalıyordu */
 .menu-maskot .tilki{width:96px;max-width:70%;max-height:100%;height:auto;object-fit:contain;mix-blend-mode:multiply} /* beyaz iç menünün rengini alır (Fatoş) */
-.menu-maskot + .menu-alt{margin-top:0}
+.menu-maskot + .menu-alt{margin-top:auto}
 .menu-alt{margin-top:auto;display:grid;gap:6px;padding:10px 4px 0;border-top:1px solid var(--cizgi)}
 .menu-alt .menu-grup{padding:4px 6px 0}
 .menu-alt .gorunum{display:flex;border-radius:10px}
@@ -993,7 +993,7 @@ button.git:hover{text-decoration:underline}
       hedef: { karar: 'Karar önerisi', fikir: 'Fikir havuzu', pano: 'Mantar pano' },
       gonder: 'Gönder', igne: 'İğnele',
       yzKapali: "YZ şu an kapalı. Etkinleştirince çalışmaya başlar; aylık sınırı aşınca kendiliğinden durur.",
-      yzSinir: "Bu ayın YZ sınırı doldu. Sınırı menüden artırabilir ya da gelecek ayı bekleyebilirsin.",
+      yzSinir: "Bu ayın YZ sınırı doldu. Yeni ayda kendiliğinden yeniden açılır; acil bir ihtiyacın olursa bize yaz.",
       yzGunluk: "Bugünlük soru sınırına geldin. Yarın kaldığımız yerden devam ederiz.",
       yzUyari: "Hatırlatalım: burada bir yapay zekâ ile konuşuyorsun. Lütfen danışanlarına ya da başka kişilere ait bilgileri buraya yazma.",
       yzAltYazi: "HAP YZ hata yapabilir; önemli konularda lütfen doğruluğunu kontrol et.",
@@ -1897,10 +1897,10 @@ button.git:hover{text-decoration:underline}
     var y = VERI.yz;
     formAc("Masa YZ'si", '<p class="tam ozet" style="margin:0">YZ etkinleştirilince sorulara yanıt verir. Her yanıtın tahmini maliyeti token sayısından hesaplanır; ay içinde sınıra ulaşınca kendiliğinden durur. Bu ay: ' + y.buAyIstek + ' istek, ≈ ' + y.buAyTL.toLocaleString('tr-TR') + ' TL.' +
       (y.ortGirdiToken ? ' İstek başına ortalama ≈ ' + y.ortGirdiToken.toLocaleString('tr-TR') + ' token okunuyor (en büyük ' + y.enBuyukGirdi.toLocaleString('tr-TR') + '); bu sayı aylar içinde hızla büyürse bağlam şişiyor demektir.' : '') + '</p>' +
-      alan('Durum', secim('etkin', [['1', 'Açık'], ['0', 'Kapalı']], y.etkin ? '1' : '0')) + alan('Aylık sınır (TL)', girdi('tl', y.aylikSinirTL, 'number', ' min="10" max="500"')) +
+      alan('Durum', secim('etkin', [['1', 'Açık'], ['0', 'Kapalı']], y.etkin ? '1' : '0')) + '<p class="tam ozet" style="margin:0">Aylık sınır: ' + y.aylikSinirTL + ' TL (sabit).</p>' +
       alan('Kişi başı günlük soru', girdi('gunluk', y.gunlukSinir || 40, 'number', ' min="5" max="500"')),
       function (v) {
-        return islemYap('yzSiniri', { tl: v.tl }).then(function () { return islemYap('yzGunlukSiniri', { sayi: v.gunluk }); }).then(function () { return islemYap('yzEtkinlestir', { etkin: v.etkin === '1' }, v.etkin === '1' ? "Masa YZ'si açık." : "Masa YZ'si kapalı."); });
+        return islemYap('yzGunlukSiniri', { sayi: v.gunluk }).then(function () { return islemYap('yzEtkinlestir', { etkin: v.etkin === '1' }, v.etkin === '1' ? "Masa YZ'si açık." : "Masa YZ'si kapalı."); });
       });
   }
 
