@@ -65,6 +65,7 @@
   #geriBildirimPencere p { margin: 0 0 10px; font-size: 13.5px; color: var(--soluk, #666); }
   #geriBildirimPencere textarea { width: 100%; min-height: 120px; font: inherit; font-size: 14px; padding: 9px 11px; border: 1px solid var(--cizgi, #ddd); border-radius: 8px; box-sizing: border-box; resize: vertical; }
   #geriBildirimPencere .satir { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+  body.mobil .masa-gecis, body.mobil .masa-git { display: none !important; }   /* telefonda yalnızca panel (29 Kas) */
   .masa-gecis { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13.5px; color: var(--soluk); }
 
   /* Izgaralar */
@@ -1123,7 +1124,7 @@ window.HAP = { secenekler: null };
     if (masaMetni) {
       bilgi(iz, d.masa || d.kategoriKod === 'Y' ? 'Masa' : 'Modül', masaMetni);
       if (d.masaSayfasi) {
-        var ms = el('button', 'metin-dugme', 'Masa sayfasına git →'); ms.type = 'button';
+        var ms = el('button', 'metin-dugme masa-git', 'Masa sayfasına git →'); ms.type = 'button';
         ms.addEventListener('click', function () { gonder({ tip: 'masaAc', masa: d.masaSayfasi }); });
         iz.lastChild.appendChild(ms);
       }
@@ -1227,6 +1228,7 @@ window.HAP = { secenekler: null };
     } else if (m.tip === 'panelVerisi') {
       if (!veriGeldi) gonder({ tip: 'panelSecenekleri' });
       veriGeldi = true; veri = m.veri; $('yenile').disabled = false;
+      document.body.classList.toggle('mobil', !!m.mobil);
       if ($('genelMesaj').className.indexOf('tamam') === -1) mesaj('genelMesaj', '', '');
       kategoriCipleri();
       hepsiniCiz();
