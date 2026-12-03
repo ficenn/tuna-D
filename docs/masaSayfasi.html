@@ -282,7 +282,9 @@ body.bos-mod .sohbet .mesaj:not(:first-child){display:none}
 
 /* İçerik sayfası */
 .etiket-bag{text-decoration:none;background:var(--ana-acik);color:var(--ana-koyu)}
-.kural-durum{margin:0;font-size:13px;color:var(--soluk);display:flex;gap:8px;align-items:center}
+.kural-durum{margin:0;font-size:13px;color:var(--soluk);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+/* 1 Ara (Fatoş): dar yerde '3 /' ile '4' ve 'içerik günü dolu' bölünüyordu; parçalar bütün kalır, gerekirse alt satıra iner */
+.kural-durum>b,.kural-durum>.kd-metin,.kural-durum>.durum{white-space:nowrap}
 .kural-durum b{font-size:18px;color:var(--metin);font-variant-numeric:tabular-nums}
 .kanal-ozet{display:grid;gap:6px}
 .kanal-ozet ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -1238,12 +1240,15 @@ button.git:hover{text-decoration:underline}
       '<div class="ust-eylem"><button type="button" class="r-tik" data-geri-bildirim data-izlenim>Geri bildirim yaz</button></div></li>';
   }
 
+  // Tanı kartında **kalın** yazı (1 Ara, Fatoş'un kart metinleri). Kaçışlı metne uygulanır.
+  function kalin(s) { return String(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>'); }
+
   function tanitBlok(kod) {
     var m = VERI.masa;
     var video = m.tanitimVideo ? '<div class="video-kap"><iframe src="' + esc(m.tanitimVideo) + '" title="' + esc(m.ad) + ' tanıtım videosu" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>' : '';
     var baslik = m.tur === 'modul' ? T.taniModul : T.tani;
     return '<details class="kart" id="taniKart"><summary>' + esc(baslik) + ' <small>' + esc(T.taniAlt) + '</small></summary>' + video +
-      '<div class="kart-ic">' + (m.kart ? '<p class="kart-metin">' + esc(m.kart) + '</p>' : '<p class="kart-metin">' + esc(T.taniBos) + '</p>') + '</div></details>';
+      '<div class="kart-ic">' + (m.kart ? '<p class="kart-metin">' + kalin(esc(m.kart)) + '</p>' : '<p class="kart-metin">' + esc(T.taniBos) + '</p>') + '</div></details>';
   }
 
   function igneBlok() {
@@ -1397,11 +1402,12 @@ button.git:hover{text-decoration:underline}
   function sayfaBosMu(kod) {
     if (kod === 'pazarlama') {
       var oz = VERI.ozet;
-      return !VERI.isler.length && !(VERI.kararlar && VERI.kararlar.gecerli.length) && !(VERI.igneler || []).length && !(oz.bitti + oz.kapanan.reduce(function (a, b) { return a + b; }, 0));
+      // Onay bekleyen karar önerisi de masayı dolu sayar (1 Ara): yoksa boş masa modunda Masa kararları düğmesi ve onay kutusu hiç görünmüyordu.
+      return !VERI.isler.length && !(VERI.kararlar && (VERI.kararlar.gecerli.length || VERI.kararlar.oneriler.length)) && !(VERI.igneler || []).length && !(oz.bitti + oz.kapanan.reduce(function (a, b) { return a + b; }, 0));
     }
     if (kod === 'icerik') return !VERI.isler.length && !VERI.icerik.icerikler.length && !VERI.icerik.fikirler.length;
     if (kod === 'gorunurluk') return !VERI.isler.length && !(VERI.istatistik || []).length && !VERI.icerik.icerikler.length;
-    return !VERI.isler.length && !(VERI.kararlar && VERI.kararlar.gecerli.length);
+    return !VERI.isler.length && !(VERI.kararlar && (VERI.kararlar.gecerli.length || VERI.kararlar.oneriler.length));
   }
 
   function modulCipleri() {
@@ -1454,7 +1460,7 @@ button.git:hover{text-decoration:underline}
     var n = Number(VERI.ritim) || 0;
     var dugme = '<button type="button" class="metin-dugme" data-ritim="">' + (n ? 'Değiştir' : 'Ritmi belirle') + '</button>';
     if (!n) return '<div class="ozet-satir"><span class="ozet-baslik">Haftalık ritim</span><p class="kural-durum">Haftalık ritim henüz belirlenmedi. ' + dugme + '</p></div>';
-    return '<div class="ozet-satir"><span class="ozet-baslik">Ritim: haftada ' + n + ' içerik</span><p class="kural-durum"><b>' + Math.min(gunSayisi, n) + ' / ' + n + '</b> içerik günü dolu ' +
+    return '<div class="ozet-satir"><span class="ozet-baslik">Ritim: haftada ' + n + ' içerik</span><p class="kural-durum"><b>' + Math.min(gunSayisi, n) + ' / ' + n + '</b><span class="kd-metin">içerik günü dolu</span> ' +
       (gunSayisi >= n ? '<span class="durum d-bitti">Tamam</span>' : '<span class="durum d-yakin">' + (n - gunSayisi) + ' gün boş</span>') + ' ' + dugme + '</p></div>';
   }
 

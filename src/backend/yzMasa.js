@@ -37,9 +37,18 @@ const SECRET_ADI = 'BOLT_WEBHOOK_SECRET';
 const YZ_URL = 'https://hap-backend.netlify.app/.netlify/functions/hap-masa-yz-background';
 const elevatedGetSecretValue = elevate(secrets.getSecretValue);
 
-// Tahmini maliyet (Gemini 2.5 Flash liste fiyatı, USD / 1M token) ve kur.
-// Ucuz model kullanılıyorsa tahmin yüksek kalır; sınır güvenli tarafta durur.
-export const FIYAT = { girdiUSD: 0.30, ciktiUSD: 2.50, kur: 45 };
+// Tahmini maliyet (liste fiyatı, USD / 1M token) ve kur. Hat hangi modeli
+// kullandığını geri yollamıyor; model siteden belli (29 Kas kararı): tuna:D
+// Gemini, psikolog siteleri Claude Haiku 5.5 (100K token altı istem fiyatı).
+// 1 Ara: eskiden her site Gemini fiyatıyla hesaplanıyordu, Haiku'da ekran ve
+// aylık sınır gerçeğin ~3-5 katını gösteriyordu.
+export const FIYATLAR = {
+  gemini: { girdiUSD: 0.30, ciktiUSD: 2.50 },
+  haiku: { girdiUSD: 0.10, ciktiUSD: 0.50 }
+};
+// Kur bilerek biraz yüksek (1 Ara; 29 Eki 2026 piyasa ~49,8): gerçek harcama
+// 100 TL sınırını geçmesin. Kur bunu aşarsa güncellenir.
+export const KUR = 52;
 export const BEKLEME_SN = 120;   // yanıt bu kadar gelmezse "gelmedi" denir
 const GECMIS_ADET = 8;           // sohbetten son kaç mesaj gider
 
@@ -397,8 +406,14 @@ export async function masaYzSonucu(istekId, simdi = new Date()) {
   return { durum: 'tamam', metin: k.yanit || '', kararOnerisi: k.kararOnerisi || null, isOnerisi: k.isOnerisi || null };
 }
 
-export function maliyetTL(girdiToken, ciktiToken) {
-  return ((Number(girdiToken) || 0) * FIYAT.girdiUSD + (Number(ciktiToken) || 0) * FIYAT.ciktiUSD) / 1e6 * FIYAT.kur;
+export function maliyetTL(girdiToken, ciktiToken, model = 'gemini') {
+  const f = FIYATLAR[model] || FIYATLAR.gemini;
+  return ((Number(girdiToken) || 0) * f.girdiUSD + (Number(ciktiToken) || 0) * f.ciktiUSD) / 1e6 * KUR;
+}
+
+async function siteninModeli() {
+  const kurulum = await ayarGetir('kurulum');
+  return kurulum && kurulum.profil === 'tunad' ? 'gemini' : 'haiku';
 }
 
 // Netlify'dan gelen sonuç (http-functions.js çağırır).
@@ -411,7 +426,7 @@ export async function masaYzSonucuKaydet(govde) {
   try { k = await wixData.get(MESAJ, id, SA); } catch (e) { k = null; }
   const girdi = Number(govde.girdiToken) || 0;
   const cikti = Number(govde.ciktiToken) || 0;
-  if (girdi || cikti) await yzKullanimEkle({ girdiToken: girdi, ciktiToken: cikti, tl: maliyetTL(girdi, cikti) });
+  if (girdi || cikti) await yzKullanimEkle({ girdiToken: girdi, ciktiToken: cikti, tl: maliyetTL(girdi, cikti, await siteninModeli()) });
   if (!k) return { bulunamadi: true };   // sayfa çoktan vazgeçmiş
   const kisalt = (s, n) => (s == null ? null : String(s).slice(0, n) || null);
   const yeni = govde.hata
