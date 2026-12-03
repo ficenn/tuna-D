@@ -1397,6 +1397,15 @@ button.git:hover{text-decoration:underline}
   function seritUst(baslik, etiketler) {
     return '<div class="ust"><h1>' + esc(baslik) + '</h1>' + etiketler.join('') + '</div>';
   }
+  // Evrenin ekrandaki adı (3 Ara, Fatoş): rozet ve alt yazılar tempo ayarlarındaki adı kullanır
+  // (psikologda "Açılış hazırlığı" / "Ölçüm"); sıra numarası ve parantez atılır.
+  function evreAdi(kod) {
+    var liste = (VERI.tempoSecenekleri && VERI.tempoSecenekleri.evreler) || [];
+    var bul = liste.filter(function (e) { return e[0] === (kod || 'olcum'); })[0];
+    if (!bul) return kod === 'hazirlik' ? 'Hazırlık' : 'Ölçüm';
+    return String(bul[1]).replace(/^\d+\.\s*/, '').replace(/\s*\(.*\)\s*$/, '');
+  }
+
   function amac() { return VERI.masa.amac ? '<p class="amac">' + esc(VERI.masa.amac) + '</p>' : ''; }
 
   function sayfaBosMu(kod) {
@@ -1430,7 +1439,7 @@ button.git:hover{text-decoration:underline}
       (isler || ticari || biten ? '<ul class="liste">' + isler + ticari + biten + '</ul>' : '<p class="bos-not">Masada açık iş yok.</p>') +
       '<p class="giris-notu">' + esc(T.girisNotu) + ' <button type="button" class="git" data-yeni-is>' + esc(T.isGirisi) + '</button></p></section>';
     return '<section class="serit" aria-label="Masa özeti"><div>' +
-      seritUst(VERI.masa.ad, ['<span class="etiket">' + esc(T.kalp) + '</span>', '<span class="etiket">' + esc(T.evre) + '</span>']) + amac() + (bos ? '' : isOzetiBlok()) + '</div>' +
+      seritUst(VERI.masa.ad, ['<span class="etiket">' + esc(T.kalp) + '</span>', '<span class="etiket">' + esc(evreAdi(VERI.tempo && VERI.tempo.evre)) + '</span>']) + amac() + (bos ? '' : isOzetiBlok()) + '</div>' +
       '<div class="sag">' + tempoKutusu(VERI.tempo) + modulCipleri() + '</div></section>' +
       '<div class="duzen"><div class="ana-kolon iki-katli">' + (bos ? rehberBlok('pazarlama') : sk) + igneBlok() + '</div>' +
       '<aside class="yan-kolon" aria-label="' + esc(SAYFA_METNI.pazarlama.yzAd) + '">' + yzBlok('pazarlama') + tanitBlok('pazarlama') + '</aside></div>';
@@ -1564,7 +1573,7 @@ button.git:hover{text-decoration:underline}
       '<button type="button" class="karar-dugme" data-kanal-ekle>+ Kanal ekle</button></header>' +
       (kanalTablo ? '<div class="tablo-kap"><table class="tablo"><thead><tr><th>Kanal</th><th>Rolü</th><th>Durum</th><th>Not</th></tr></thead><tbody>' + kanalTablo + '</tbody></table></div>'
         : '<p class="bos-not">Henüz kanal eklenmedi. Kullandığın yerleri tek tek ekle: Instagram, LinkedIn, Google işletme profili, meslek dizinleri…</p>') + '</section>' +
-      '<section class="blok" aria-label="Haftalık istatistik"><header><div><h2>Haftalık istatistik</h2><p>İçerik günü elle girilir. Başlangıç evresinde 4 haftalık eğilimle okunur.</p></div><button type="button" class="karar-dugme" data-istat="">Bu haftayı gir</button></header>' +
+      '<section class="blok" aria-label="Haftalık istatistik"><header><div><h2>Haftalık istatistik</h2><p>İçerik günü elle girilir. ' + esc(evreAdi('hazirlik')) + ' evresinde 4 haftalık eğilimle okunur.</p></div><button type="button" class="karar-dugme" data-istat="">Bu haftayı gir</button></header>' +
       (istatTablo ? '<div class="tablo-kap"><table class="tablo"><thead><tr><th>Hafta</th>' + istatSutunlari().map(function (a) { return '<th>' + esc(a.kisa) + '</th>'; }).join('') + '</tr></thead><tbody>' + istatTablo + '</tbody></table></div>' : '<p class="bos-not">Henüz istatistik girilmedi.</p>') +
       '</section></div><aside class="yan-kolon" aria-label="Görünürlük YZ\'si">' + yzBlok('gorunurluk') + tanitBlok('gorunurluk') + '</aside></div>';
   }
