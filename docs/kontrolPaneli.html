@@ -327,6 +327,7 @@
       <button type="button" class="dugme ikincil" id="geriBildirimAc" title="Takıldığın, eksik ya da yanlış bulduğun her şey">Geri bildirim</button>
       <button type="button" class="dugme ikincil" id="yenile">Yenile</button>
       <button type="button" class="dugme" id="yeniIs">+ Yeni İş</button>
+      <button type="button" class="dugme ikincil" id="cikisYap" title="Oturumu kapat">Çıkış</button>
     </div>
   </header>
   <div id="genelMesaj" class="mesaj" role="status" aria-live="polite"></div>
@@ -1202,6 +1203,7 @@ window.HAP = { secenekler: null };
   });
 
   // Geri bildirim (10 Kasım): sayfa kodu backend'e yazar, sonucu 'geriBildirimSonuc' ile döner.
+  $('cikisYap').addEventListener('click', function () { gonder({ tip: 'cikis' }); });   // 5 Ara: oturumu kapat
   $('geriBildirimAc').addEventListener('click', function () { $('gbMetin').value = ''; $('gbMesaj').textContent = ''; $('gbKaydet').disabled = false; $('geriBildirimPencere').showModal(); $('gbMetin').focus(); });
   $('gbVazgec').addEventListener('click', function () { $('geriBildirimPencere').close(); });
   $('geriBildirimForm').addEventListener('submit', function (e) {
