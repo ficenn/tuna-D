@@ -51,7 +51,9 @@
   .selam { flex: 1; min-width: 200px; }
   .selam h1 { font-size: 21px; font-weight: 600; }
   .selam p { margin: 2px 0 0; color: var(--soluk); }
-  .ust-dugmeler { display: flex; gap: 8px; align-items: center; }
+  .ust-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  /* 5 Ara: "Çıkış" eklenince telefonda dört düğme sığmadı; satır kırılır, düğmeler satırı paylaşır */
+  @media (max-width: 640px) { .ust-dugmeler .dugme { flex: 1 1 auto; } }
   .dugme { white-space: nowrap; border: 1px solid var(--ana); background: var(--ana); color: #fff; font-weight: 600; padding: 9px 16px; border-radius: 10px; }
   .dugme:hover { background: var(--ana-koyu); }
   .dugme.ikincil { background: #fff; color: var(--ana); }
