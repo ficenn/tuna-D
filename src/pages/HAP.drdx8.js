@@ -213,7 +213,15 @@ async function islem(fonksiyon, basariMetni) {
   }
 }
 
+// Çıkış (5 Ara): sayfada çıkış düğmesi yoktu; ortak bilgisayarda oturum açık kalıyordu.
+// Oturum kapanınca sayfa yenilenir, giriş penceresi kendiliğinden açılır.
+async function cikisYap() {
+  try { await authentication.logout(); } catch (e) { console.error('Çıkış yapılamadı:', e); }
+  wixLocationFrontend.to(sayfaAdresi());
+}
+
 const ISLEYICILER = {
+  cikis: () => cikisYap(),
   // Panel mesajındaki "giriş ekranını aç" bağlantısı (giriş penceresi kapatıldıysa).
   girisAc() { girisAc(); },
   // Geri bildirim kutusu (panel): masa sayfalarındakiyle aynı yere yazılır.
@@ -386,6 +394,7 @@ const FORM_ISLEYICILERI = {
 
 // Masa sayfasının mesajları.
 const MASA_ISLEYICILERI = {
+  cikis: () => cikisYap(),
   async masaHazir() {
     if (gorunum === 'masa') await masaVerisiGonder();
   },

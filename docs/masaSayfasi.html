@@ -958,6 +958,7 @@ button.git:hover{text-decoration:underline}
     <span class="menu-grup" data-m="yzBaslik">Masa YZ'si</span>
     <div class="menu-yz" id="menuYz"></div>
     <button type="button" class="geri-bildirim" data-geri-bildirim>Geri bildirim yaz</button>
+    <button type="button" class="geri-bildirim" data-cikis>Çıkış yap</button>
   </div>
 </nav>
 <main class="sayfa" id="sayfa"><p class="yukleniyor">Masa yükleniyor…</p></main>
@@ -2006,6 +2007,7 @@ button.git:hover{text-decoration:underline}
     if (t.hasAttribute('data-tempo-ayar')) { tempoFormu(); return; }
     if (t.hasAttribute('data-tempo')) { if (VERI.tempo && VERI.tempo.kaynak === 'elle' && VERI.tempo.evre !== 'hazirlik') aylikFormu(); else tempoFormu(); return; }
     if (t.hasAttribute('data-geri-bildirim')) { geriBildirimFormu(t.hasAttribute('data-izlenim')); return; }
+    if (t.hasAttribute('data-cikis')) { gonder({ tip: 'cikis' }); return; }   // 5 Ara: oturumu kapat
     if (t.hasAttribute('data-yz-ayar') || t.hasAttribute('data-yz-ac')) { yzAyarFormu(); return; }
     if (d.hafta !== undefined && t.closest('.hafta-nav')) {
       var n = Number(d.hafta), hedef = n === 0 ? buHafta() : gunEkle(VERI.hafta, n);
