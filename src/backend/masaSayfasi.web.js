@@ -32,6 +32,7 @@ const ISLEMLER = {
   kararOner: (v, a) => V.kararOner(v, a),
   kararOnayla: (v, a) => V.kararOnayla(v.id, a),
   kararReddet: (v, a) => V.kararReddet(v.id, v.not, a),
+  kararGeriAl: (v, a) => V.kararGeriAl(v.id, a), // 000058
   igneEkle: (v, a) => V.igneEkle(v, a),
   igneKaldir: (v) => V.igneKaldir(v.id),
   icerikKaydet: (v, a) => V.icerikKaydet(v, a),

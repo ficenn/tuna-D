@@ -1746,20 +1746,23 @@ button.git:hover{text-decoration:underline}
     var k = VERI.kararlar, kod = VERI.masa.kod;
     var baslik = kod === 'yonetim' ? 'Yönetim kararları' : 'Masa kararları';
     function satir(x, oneri) {
-      var meta = [x.kaynakIs ? 'iş ' + x.kaynakIs : null, x.oneren ? 'öneren: ' + x.oneren : null, x.onaylayanlar.length ? 'onaylayan: ' + x.onaylayanlar.join(', ') : null, x.redNotu ? 'ret: ' + x.redNotu : null].filter(Boolean).join(' · ');
+      var meta = [x.kaynakIs ? 'iş ' + x.kaynakIs : null, x.bakis ? 'bakış: ' + isoKisa(x.bakis) : null, x.oneren ? 'öneren: ' + x.oneren : null, x.onaylayanlar.length ? 'onaylayan: ' + x.onaylayanlar.join(', ') : null, x.redNotu ? 'ret: ' + x.redNotu : null].filter(Boolean).join(' · ');
       var tarih = isoKisa(x.kararTarihi || x.tarih);
       var kaldirma = x.tur === 'kaldirma' && oneri ? '<span class="durum d-ileri">Kaldırma önerisi</span> ' : '';
-      var degistirme = x.oncekiKarar && oneri && x.tur !== 'kaldirma' ? '<span class="durum d-ileri">Değişiklik önerisi</span> ' : '';
-      var duzenle = x.durum === 'gecerli' && !oneri ? '<div class="onay-satir"><span class="eylem"><button type="button" class="ikincil" data-karar-degistir="' + esc(x.id) + '">Değiştir</button><button type="button" class="ikincil" data-karar-kaldir="' + esc(x.id) + '">Kaldır</button></span></div>' : '';
-      return '<li><details' + (oneri ? ' open' : '') + '><summary><time>' + esc(tarih) + '</time><b>' + kaldirma + degistirme + esc(x.baslik) + (x.durum !== 'gecerli' && !oneri ? ' <span class="durum d-ileri">' + esc(x.durumEtiketi) + '</span>' : '') + '</b></summary><span>' + esc(x.aciklama || '') + (meta ? '<span class="meta">' + esc(meta) + '</span>' : '') + '</span></details>' +
+      var degistirme = x.oncekiKarar && oneri && x.tur !== 'kaldirma' && !x.geriAlinan ? '<span class="durum d-ileri">Değişiklik önerisi</span> ' : '';
+      var geriAlma = x.geriAlinan && oneri ? '<span class="durum d-ileri">Arşivden geri alma</span> ' : '';   // 000058
+      var bakmaZamani = x.durum === 'gecerli' && !oneri && x.bakis && VERI.bugun && x.bakis <= VERI.bugun ? ' <span class="durum d-yakin">Bakma zamanı</span>' : '';
+      var duzenle = x.durum === 'gecerli' && !oneri ? '<div class="onay-satir"><span class="eylem"><button type="button" class="ikincil" data-karar-degistir="' + esc(x.id) + '">Değiştir</button><button type="button" class="ikincil" data-karar-kaldir="' + esc(x.id) + '">Arşive kaldır</button></span></div>'
+        : x.durum === 'arsiv' && x.tur !== 'kaldirma' && !oneri ? '<div class="onay-satir"><span class="eylem"><button type="button" class="ikincil" data-karar-geri-al="' + esc(x.id) + '" title="Aynı karar yeniden onaya düşer; onaylayınca geçerli olur">Geri al</button></span></div>' : '';
+      return '<li><details' + (oneri ? ' open' : '') + '><summary><time>' + esc(tarih) + '</time><b>' + kaldirma + degistirme + geriAlma + esc(x.baslik) + (x.durum !== 'gecerli' && !oneri ? ' <span class="durum d-ileri">' + esc(x.durumEtiketi) + '</span>' : '') + bakmaZamani + '</b></summary><span>' + esc(x.aciklama || '') + (meta ? '<span class="meta">' + esc(meta) + '</span>' : '') + '</span></details>' +
         (oneri ? '<div class="onay-satir"><span class="durum d-yakin">' + x.onaylayanlar.length + ' / ' + x.gerekenOnay + ' onay</span><span class="eylem"><button type="button" data-karar-onayla="' + esc(x.id) + '">Onayla</button><button type="button" class="ikincil" data-karar-reddet="' + esc(x.id) + '">Reddet</button></span></div>' : duzenle) + '</li>';
     }
     var gecerli = k.gecerli.map(function (x) { return satir(x); }).join('');
-    $('kararlarIc').innerHTML = '<header><div><h2>' + baslik + '</h2><p>Bağlamda kayıtlı. YZ\'ler her çalışmada bunları okur. Ayrıntı için karara tıkla.</p></div><div class="sag-ust"><span class="sayac">' + k.gecerli.length + ' geçerli</span><button type="button" class="kapat" data-kapat aria-label="Kapat">×</button></div></header>' +
+    $('kararlarIc').innerHTML = '<header><div><h2>' + baslik + '</h2><p>Bağlamda kayıtlı. YZ\'ler her çalışmada bunları okur. Ayrıntı için karara tıkla.</p></div><div class="sag-ust"><button type="button" class="karar-dugme" data-karar-yeni>+ Karar öner</button><span class="sayac">' + k.gecerli.length + ' geçerli</span><button type="button" class="kapat" data-kapat aria-label="Kapat">×</button></div></header>' +
       (k.oneriler.length ? '<p class="alt-baslik">Onay bekleyen öneriler' + (kod === 'yonetim' ? ' (Fatoş ve Tuna ikisi de onaylar)' : '') + '</p><ul class="karar-liste">' + k.oneriler.map(function (x) { return satir(x, true); }).join('') + '</ul>' : '') +
       (gecerli ? '<p class="alt-baslik">Geçerli</p><ul class="karar-liste">' + gecerli + '</ul>' : '<div class="bos" style="display:grid"><p style="margin:0">Bu masanın henüz kayıtlı kararı yok. Masa yönetimi işi kapanırken "Karar olarak kaydet" dersen burada görünür.</p></div>') +
       (k.arsiv.length ? '<details style="padding:0 16px 8px"><summary class="git" style="padding:8px 0">Arşivdeki ' + k.arsiv.length + ' eski kararı göster</summary><ul class="karar-liste" style="padding:0">' + k.arsiv.map(function (x) { return satir(x); }).join('') + '</ul></details>' : '') +
-      '<p class="kucuk" style="padding-top:8px">Kararlar silinmez; değiştirilen ya da kaldırılan karar onaydan sonra arşive geçer, reddedilen gerekçesiyle kalır. YZ yalnızca geçerli kararları okur. <button type="button" class="git" data-karar-yeni>+ Karar öner</button></p>';
+      '<p class="kucuk" style="padding-top:8px">Kararlar silinmez; değiştirilen ya da kaldırılan karar onaydan sonra arşive geçer, reddedilen gerekçesiyle kalır. YZ yalnızca geçerli kararları okur. Arşivdeki bir kararı "Geri al" ile yeniden onaya getirebilirsin.</p>';
     ac('d-kararlar');
   }
 
@@ -1890,8 +1893,8 @@ button.git:hover{text-decoration:underline}
   function kararKaldirFormu(id) {
     var x = gecerliKarar(id); if (!x) return;
     var kod = VERI.masa.kod;
-    formAc('Kararı kaldır', '<p class="tam ozet" style="margin:0">"' + esc(x.baslik) + '" kararı onaydan sonra arşive geçer; YZ artık okumaz. Silinmez.' + (kod === 'yonetim' ? ' Fatoş ve Tuna ikisi de onaylar.' : '') + '</p>' +
-      alan('Neden kaldırılıyor? (zorunlu)', '<textarea name="aciklama" maxlength="4000" required></textarea>', true),
+    formAc('Kararı arşive kaldır', '<p class="tam ozet" style="margin:0">"' + esc(x.baslik) + '" kararı onaydan sonra arşive geçer; YZ artık okumaz. Silinmez, istersen sonra geri alırsın.' + (kod === 'yonetim' ? ' Fatoş ve Tuna ikisi de onaylar.' : '') + '</p>' +
+      alan('Neden kaldırılıyor? (isteğe bağlı)', '<textarea name="aciklama" maxlength="4000"></textarea>', true),
       function (v) {
         return islemYap('kararOner', { masa: kod === 'yonetim' ? 'yonetim' : 'pazarlama', tur: 'kaldirma', oncekiKarar: id, baslik: ('Kaldırılsın: ' + x.baslik).slice(0, 300), aciklama: v.aciklama }, 'Kaldırma önerisi onaya düştü.')
           .then(function () { if ($('d-kararlar').open) setTimeout(kararlarDiyalogu, 600); });
@@ -1903,7 +1906,8 @@ button.git:hover{text-decoration:underline}
     var eski = oncekiKarar ? gecerliKarar(oncekiKarar) : null;
     formAc(eski ? 'Kararı değiştir' : 'Karar öner', (eski ? '<p class="tam ozet" style="margin:0">Yeni hâli onaylanınca "' + esc(eski.baslik) + '" arşive geçer.</p>' : '') +
       alan('Karar (tek cümle)', girdi('baslik', baslik || '', 'text', ' maxlength="300" required'), true) +
-      alan(eski ? 'Neden değişiyor? (isteğe bağlı)' : 'Açıklama / gerekçe', '<textarea name="aciklama" maxlength="4000"></textarea>', true) + alan('Kaynak iş (varsa)', girdi('kaynakIs', '', 'text', ' maxlength="10" placeholder="000031"')),
+      alan(eski ? 'Neden değişiyor? (isteğe bağlı)' : 'Açıklama / gerekçe', '<textarea name="aciklama" maxlength="4000"></textarea>', true) + alan('Kaynak iş (varsa)', girdi('kaynakIs', '', 'text', ' maxlength="10" placeholder="000031"')) +
+      alan('Ne zaman bakarız? (isteğe bağlı; o gün YZ işe yarayıp yaramadığını sorar)', girdi('bakis', '', 'date')),
       function (v) { v.masa = kod === 'yonetim' ? 'yonetim' : 'pazarlama'; if (kaynak) v.oneren = kaynak; if (eski) v.oncekiKarar = eski.id; return islemYap('kararOner', v, 'Öneri onaya düştü.').then(function () { if ($('d-kararlar').open) setTimeout(kararlarDiyalogu, 600); }); });
   }
 
@@ -2003,6 +2007,7 @@ button.git:hover{text-decoration:underline}
     if (t.hasAttribute('data-karar-yeni')) { kararOnerFormu(''); return; }
     if (d.kararDegistir) { var dk = gecerliKarar(d.kararDegistir); if (dk) kararOnerFormu(dk.baslik, null, dk.id); return; }
     if (d.kararKaldir) { kararKaldirFormu(d.kararKaldir); return; }
+    if (d.kararGeriAl) { t.disabled = true; islemYap('kararGeriAl', { id: d.kararGeriAl }, 'Geri alma önerisi onaya düştü.').then(function () { if ($('d-kararlar').open) setTimeout(kararlarDiyalogu, 600); }, function () { t.disabled = false; }); return; }   // 000058
     if (d.modulAc) { modulDiyalogu(d.modulAc); return; }
     if (t.hasAttribute('data-tempo-ayar')) { tempoFormu(); return; }
     if (t.hasAttribute('data-tempo')) { if (VERI.tempo && VERI.tempo.kaynak === 'elle' && VERI.tempo.evre !== 'hazirlik') aylikFormu(); else tempoFormu(); return; }

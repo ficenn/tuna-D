@@ -181,7 +181,8 @@ export async function durumMetni(sayfa, simdi = new Date()) {
     ...(kural.kn ? [`Açık ticari iş (A/KN): ${ticariAcik} (ayrıntı verilmez).`] : []),
     '',
     'Geçerli masa kararları:',
-    ...(kararlar.gecerli.length ? kararlar.gecerli.map((k) => `- ${k.baslik}${k.aciklama ? ` (${k.aciklama})` : ''}`) : ['- (henüz yok)']),
+    // 000058: kararın "ne zaman bakarız" tarihi; günü gelince YZ bir kez sorar (işe yaradı mı, sürsün mü).
+    ...(kararlar.gecerli.length ? kararlar.gecerli.map((k) => `- ${k.baslik}${k.aciklama ? ` (${k.aciklama})` : ''}${k.bakis ? (k.bakis <= bugun ? ` · BAKMA ZAMANI GELDİ (${k.bakis}): kullanıcıya bir kez sor, işe yaradı mı, sürsün mü` : ` · bakış tarihi ${k.bakis}`) : ''}`) : ['- (henüz yok)']),
     kararlar.oneriler.length ? `Onay bekleyen öneriler: ${kararlar.oneriler.map((k) => k.baslik).join(' | ')}` : '',
     '',
     `Açık Pazarlama (B) işleri${gecikenB ? ` (${gecikenB} tanesi gecikmiş)` : ''}:`,

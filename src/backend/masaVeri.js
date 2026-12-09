@@ -486,7 +486,9 @@ function kararSatiri(k) {
     kararTarihi: tarihISO(k.kararTarihi),
     oncekiKarar: k.oncekiKarar || null,
     tur: k.tur || 'karar',
-    redNotu: k.redNotu || null
+    redNotu: k.redNotu || null,
+    bakis: k.bakis || null,              // 000058: "ne zaman bakarız" (YYYY-AA-GG, isteğe bağlı)
+    geriAlinan: k.geriAlinan || null     // 000058: arşivden geri alınan kararın kimliği
   };
 }
 
@@ -513,6 +515,7 @@ export async function kararOner(veri, aktor) {
   const baslik = metin(veri.baslik, KISA, 'Karar', true);
   const aciklama = metin(veri.aciklama, UZUN, 'Açıklama') || '';
   const kaynakIs = metin(veri.kaynakIs, 20, 'Kaynak iş') || null;
+  const bakis = ymdKontrol(veri.bakis, 'Bakış tarihi');
   const onceki = veri.oncekiKarar ? await kararBul(veri.oncekiKarar) : null;
   const oncekiKarar = onceki ? onceki._id : null;
   // Kaldırma önerisi (12-13 Kasım): yerine yeni karar gelmeden biten karar.
@@ -521,10 +524,9 @@ export async function kararOner(veri, aktor) {
   const tur = veri.tur === 'kaldirma' ? 'kaldirma' : 'karar';
   if (onceki && onceki.durum !== 'gecerli') throw new Error('Yalnızca geçerli bir karar değiştirilebilir ya da kaldırılabilir.');
   if (tur === 'kaldirma' && !onceki) throw new Error('Kaldırılacak karar seçilmedi.');
-  if (tur === 'kaldirma' && !aciklama) throw new Error('Kaldırma gerekçesi zorunlu.');
   const katman = masa === 'yonetim' ? 'yonetim' : 'masa';
   const kayit = await wixData.insert(KARAR, {
-    masa, katman, baslik, aciklama, kaynakIs, oncekiKarar, tur,
+    masa, katman, baslik, aciklama, kaynakIs, oncekiKarar, tur, bakis,
     durum: 'oneri',
     oneren: metin(veri.oneren, 120, 'Öneren') || kim(aktor),
     onaylayanlar: [],
@@ -561,6 +563,30 @@ export async function kararReddet(id, not, aktor) {
   const yeni = { ...k, durum: 'reddedildi', redNotu: `${redNotu} (${kim(aktor)})` };
   await wixData.update(KARAR, yeni, SA);
   return kararSatiri(yeni);
+}
+
+// Arşivden geri alma (000058, 9 Ara). Arşivdeki karar silinmez; aynısı yeni bir
+// öneri olarak onaya düşer, onaylanınca yeniden geçerli olur. Arşivdeki kayıt olduğu
+// gibi kalır, geçmiş bozulmaz. Karar sonradan değiştirildiyse geri alma, onun yerini
+// alan geçerli kararı arşive gönderen bir değişiklik olur (iki benzer karar yan yana kalmasın).
+// Kaldırma önerileri ve reddedilenler geri alınmaz; reddedilen fikir "Karar öner"le yeniden yazılır.
+export async function kararGeriAl(id, aktor) {
+  const k = await kararBul(id);
+  if (k.durum !== 'arsiv' || k.tur === 'kaldirma') throw new Error('Yalnızca arşivdeki bir karar geri alınabilir.');
+  const bekleyen = await wixData.query(KARAR).eq('geriAlinan', k._id).eq('durum', 'oneri').limit(1).find(SA);
+  if (bekleyen.items.length) throw new Error('Bu kararı geri alma önerisi zaten onay bekliyor.');
+  const yerine = (await wixData.query(KARAR).eq('oncekiKarar', k._id).eq('durum', 'gecerli').limit(1).find(SA)).items[0];
+  const katman = k.katman || (k.masa === 'yonetim' ? 'yonetim' : 'masa');
+  const kayit = await wixData.insert(KARAR, {
+    masa: k.masa, katman, baslik: k.baslik, aciklama: k.aciklama || '', kaynakIs: k.kaynakIs || null,
+    oncekiKarar: yerine ? yerine._id : null, tur: 'karar', geriAlinan: k._id, bakis: null,
+    durum: 'oneri',
+    oneren: kim(aktor),
+    onaylayanlar: [],
+    gerekenOnay: GEREKEN_ONAY[katman] || 1,
+    tarih: new Date()
+  }, SA);
+  return kararSatiri(kayit);
 }
 
 // --- İğneler ---
