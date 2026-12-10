@@ -20,7 +20,7 @@ const ISTAT_TUNAD = [
   { alan: 'yayinPlan', etiket: 'Planlanan yayın', kisa: 'Plan' },
   { alan: 'kaydetme', etiket: 'Kaydetme + paylaşma', kisa: 'Kaydetme + paylaşma' },
   { alan: 'dm', etiket: 'DM / soru', kisa: 'DM / soru' },
-  { alan: 'anket', etiket: 'Anket cevabı', kisa: 'Anket cevabı' },
+  { alan: 'anket', etiket: 'Anket cevabı (yalnızca Netlify anketi)', kisa: 'Anket (Netlify)' }, // 000073: LinkedIn oyları girilmez
   { alan: 'kn', etiket: 'KN formu', kisa: 'KN formu' }
 ];
 const ISTAT_PSIKOLOG = [

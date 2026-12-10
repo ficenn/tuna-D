@@ -1457,10 +1457,14 @@ button.git:hover{text-decoration:underline}
   function gecenHafta() { return gunEkle(buHafta(), -7); }
   function istatVar(hafta) { return (VERI.istatistik || []).some(function (s) { return s.hafta === hafta; }); }
 
+  // 000061: liste kısa başlar (ilk 3 iş); kalanı "Tümü" ile açılır.
+  var MODUL_KISA = 3;
   function modulIsBlok(kod) {
-    var liste = VERI.isler.map(function (r) { return isSatiri(r); }).join('') + VERI.sonBitenler.map(function (r) { return isSatiri(r); }).join('');
+    var hepsi = VERI.isler.concat(VERI.sonBitenler).map(function (r) { return isSatiri(r); });
+    var ilk = hepsi.slice(0, MODUL_KISA).join(''), kalan = hepsi.slice(MODUL_KISA).join('');
+    var liste = ilk ? '<ul class="liste">' + ilk + '</ul>' + (kalan ? '<details class="tumu"><summary class="git" style="padding:6px 16px">Tümü (' + hepsi.length + ')</summary><ul class="liste">' + kalan + '</ul></details>' : '') : '';
     return '<section class="blok" aria-label="Modülün işleri"><header><div><h2>Haftanın işleri</h2><p>' + esc(sayfaMetni(kod).isAlt) + '</p></div><span class="sayac">' + VERI.isler.length + ' açık</span></header>' +
-      (liste ? '<ul class="liste">' + liste + '</ul>' : '<p class="bos-not">Açık iş yok.</p>') +
+      (liste || '<p class="bos-not">Açık iş yok.</p>') +
       '<p class="giris-notu">' + esc(T.girisNotu) + ' <button type="button" class="git" data-yeni-is>' + esc(T.isGirisi) + '</button></p></section>';
   }
 
@@ -1831,7 +1835,7 @@ button.git:hover{text-decoration:underline}
   // ilk görüşme; tuna:D'de anket ve KN de. Veri gelmezse eski (tuna:D) liste.
   var ISTAT_VARSAYILAN = [{ alan: 'yayin', etiket: 'Yayın (yapılan)', kisa: 'Yayın' }, { alan: 'yayinPlan', etiket: 'Planlanan yayın', kisa: 'Plan' },
     { alan: 'kaydetme', etiket: 'Kaydetme + paylaşma', kisa: 'Kaydetme + paylaşma' }, { alan: 'dm', etiket: 'DM / soru', kisa: 'DM / soru' },
-    { alan: 'anket', etiket: 'Anket cevabı', kisa: 'Anket cevabı' }, { alan: 'kn', etiket: 'KN formu', kisa: 'KN formu' }];
+    { alan: 'anket', etiket: 'Anket cevabı (yalnızca Netlify anketi)', kisa: 'Anket (Netlify)' }, { alan: 'kn', etiket: 'KN formu', kisa: 'KN formu' }];
   function istatAlanlari() { return (VERI && VERI.istatAlanlari) || ISTAT_VARSAYILAN; }
   function istatSutunlari() { return istatAlanlari().filter(function (a) { return a.alan !== 'yayinPlan'; }); }
   function istatDeger(s, a) {
