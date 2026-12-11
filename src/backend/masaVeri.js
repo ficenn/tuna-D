@@ -626,9 +626,22 @@ export async function igneEkle(veri, aktor) {
   return igneSatiri(i);
 }
 
+// İğne kaldırılınca ona bağlı fikir kartı da gider (Fatoş, 10 Kas kararı; 11 Ara'da yapıldı).
+// Yalnızca kart hâlâ "fikir"se: takvime alınmış ya da yayında olan karta dokunulmaz.
+// Karar önerisine bağlı iğnede karar kalır (kararlar silinmez).
 export async function igneKaldir(id) {
-  await wixData.remove(IGNE, String(id || ''), SA);
-  return { kaldirildi: true };
+  const igne = await wixData.get(IGNE, String(id || ''), SA);
+  if (!igne) return { kaldirildi: true };
+  let fikirSilindi = false;
+  const bag = String(igne.bagliKayit || '');
+  if (bag.startsWith('icerik:')) {
+    try {
+      const c = await wixData.get(ICERIK, bag.slice(7), SA);
+      if (c && (c.durum || 'fikir') === 'fikir') { await wixData.remove(ICERIK, c._id, SA); fikirSilindi = true; }
+    } catch (e) { console.error('Bağlı fikir kartı silinemedi:', e); }
+  }
+  await wixData.remove(IGNE, igne._id, SA);
+  return { kaldirildi: true, fikirSilindi };
 }
 
 // --- İçerikler ---
@@ -756,6 +769,24 @@ export async function kanalEkle(veri) {
   return kanalSatiri(await wixData.insert(KANAL, {
     kanal: ad, rol: metin(veri.rol || '', KISA, 'Rol'), not: metin(veri.not || '', 1000, 'Not'), durum, sira, kontrolTarihi: gunTR()
   }, SA));
+}
+
+// Kanal silme (Fatoş, 11 Ara): yanlış ya da artık kullanılmayan kanal satırı kaldırılır.
+// Kanal bir kurulum ayarıdır, iş kaydı değil; geçmişi tutulmaz (içerik kartı silme gibi).
+export async function kanalSil(id) {
+  const k = await wixData.get(KANAL, String(id || ''), SA);
+  if (!k) throw new Error('Kanal bulunamadı.');
+  await wixData.remove(KANAL, k._id, SA);
+  return { silindi: true };
+}
+
+// Aydınlatma metni HAP'ın içinde (Fatoş, 11 Ara): her sitenin kendi kullanıcısına verilen
+// (kabul ettiği) sürüm HapAyarlari 'aydinlatma' satırında durur: baslik | surum | metin (Markdown).
+// Metin yalnızca okunur; değişikliği biz yaparız, kabul edilmiş sürüm geriye dönük değişmez.
+export async function aydinlatmaGetir() {
+  const a = await ayarGetir('aydinlatma');
+  if (!a || !a.metin) return null;
+  return { baslik: a.baslik || 'Aydınlatma Metni', surum: a.surum || '', metin: String(a.metin) };
 }
 
 // --- İlk gün rehberi ---

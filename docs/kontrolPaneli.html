@@ -1074,6 +1074,29 @@ window.HAP = { secenekler: null };
         gonder({ tip: 'yapildi', isId: d.isId, cozumNotu: cozumTa ? cozumTa.value.trim() : '', kapanisNotu: kapanisTa ? kapanisTa.value.trim() : '' });
       });
       y.appendChild(yb); ic.appendChild(y);
+      // Yapılmayacak iş (11 Ara): "Bitti" yerine gerekçeyle iptal. İptal geri alınamaz, iki tıklama ister.
+      if (d.islemler.indexOf('iptal') !== -1) {
+        var vz = el('details', 'islem-kutu durak vazgec');
+        vz.appendChild(el('summary', null, 'Bu iş yapılmayacak mı?'));
+        vz.appendChild(el('div', 'kucuk', 'Yapılmayan işi "Bitti" yapma; burada neden yapılmayacağını yaz ve iptal et. İş arşive "İptal" olarak geçer, gerekçesi geçmişinde kalır.'));
+        var vzTa = el('textarea'); vzTa.maxLength = 2000; vzTa.placeholder = 'Neden yapılmayacak? (zorunlu) ör. Plan değişti, bu kanalı bıraktık.';
+        vz.appendChild(vzTa);
+        var vzB = el('button', 'metin-dugme tehlike durak-btn', 'İptal et'); vzB.type = 'button';
+        var vzBekle = null;
+        vzB.addEventListener('click', function () {
+          var not = vzTa.value.trim();
+          if (!not) { mesaj('islemMesaj', 'hata', 'Önce kısa bir gerekçe yaz lütfen: iş neden yapılmayacak?'); vzTa.focus(); return; }
+          if (!vzBekle) {
+            vzB.textContent = 'Emin misin? Tekrar bas';
+            vzBekle = setTimeout(function () { vzB.textContent = 'İptal et'; vzBekle = null; }, 5000);
+            return;
+          }
+          clearTimeout(vzBekle); vzB.disabled = true; if (yb) yb.disabled = true;
+          mesaj('islemMesaj', 'bilgi', 'İşleniyor…');
+          gonder({ tip: 'durakIslemi', isId: d.isId, islem: 'iptal', secenek: { not: not } });
+        });
+        vz.appendChild(vzB); ic.appendChild(vz);
+      }
       var ym = el('div', 'mesaj'); ym.id = 'islemMesaj'; ym.setAttribute('role', 'status'); ic.appendChild(ym);
     }
     if (d.islemler.indexOf('yzsizTamamla') !== -1) {
