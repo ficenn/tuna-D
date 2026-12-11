@@ -28,7 +28,7 @@ import { DURAKLAR } from './rota';
 import { gunEkle } from './suleyman';
 import {
   tempoHesapla, kararlariGetir, igneleriGetir, icerikleriGetir, istatistikleriGetir, kanallariGetir,
-  rehberDurumu, yzDurumu, yeniGelenMi, isOzeti, haftaBasi, isleriGetir, haftalikRitim, HANE, KARAR_MASASI
+  rehberDurumu, yzDurumu, yeniGelenMi, isOzeti, haftaBasi, isleriGetir, haftalikRitim, HANE, KARAR_MASASI, ayarGetir
 } from './masaVeri';
 import { YZ_SAYFALARI, sabahNotu } from './yzMasa';
 import { profilKurallari, isletmeKimligi } from './profil';
@@ -209,6 +209,7 @@ export async function masaSayfasiHazirla(kod, dil = 'tr', simdi = new Date(), se
   ]);
 
   const kimlik = await isletmeKimligi();
+  const aydinlatmaAyari = await ayarGetir('aydinlatma');
 
   // Masaya yeni gelen, yönlendirilmemiş B işleri (Masa YZ'sinin kartı).
   const yeniGelenler = kod === 'pazarlama'
@@ -248,6 +249,7 @@ export async function masaSayfasiHazirla(kod, dil = 'tr', simdi = new Date(), se
     istatistik,
     istatAlanlari: kural.istatistik, // haftalık istatistik sütunları ve formu (000053)
     isletmeAdi: kimlik.ad, isletmeLogo: kimlik.logo, // menüdeki işletme adı ve logosu (000044)
+    aydinlatmaVar: Boolean(aydinlatmaAyari && aydinlatmaAyari.metin), // menüde "Aydınlatma metni" (11 Ara; metin yoksa görünmez)
     tempoSecenekleri: kural.tempo, // tempo ayarlarında evre adları ve açıklama (26 Kas)
     kanallar,
     haftaIsleri,
@@ -259,6 +261,7 @@ export async function masaSayfasiHazirla(kod, dil = 'tr', simdi = new Date(), se
     ilkAdimlar: (kural.ilkAdimlar && kural.ilkAdimlar[kod]) || ILK_ADIMLAR[kod] || [],
     metinler: kural.metinler || {}, // ekran metinleri, profile göre (T paketi A4/A5)
     ritim, // haftalık içerik ritmi; null = belirlenmedi
+    sssVar: !!kural.sss, // 11 Ara (iş 000106): menüde "Sık sorulanlar" yalnızca psikolog profilinde
     menu: Object.entries(MASA_SAYFALARI).filter(([k]) => acikSayfalar.includes(k)).map(([k, t]) => ({ kod: k, ad: t.ad, tur: t.tur, ust: t.ust }))
   };
 }

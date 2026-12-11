@@ -246,6 +246,11 @@ body.bos-mod .sohbet .mesaj:not(:first-child){display:none}
 .rapor em{position:absolute;top:-7px;right:8px;font-style:normal;font-size:10px;font-weight:700;background:var(--kirmizi);color:#fff;padding:1px 6px;border-radius:999px}
 .yer-tutucu>header{border-bottom:0;opacity:.75}
 .pencere.genis{width:min(640px,calc(100% - 32px))}
+.sss-grup h3{margin:18px 0 4px;font-size:15px}
+.sss-soru{border-bottom:1px solid var(--cizgi)}
+.sss-soru>summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:14px}
+.sss-cevap{padding:0 0 12px;font-size:14px;line-height:1.55}
+.sss-cevap p{margin:0 0 8px}.sss-cevap ul{margin:0 0 8px;padding-left:20px}
 .tablo{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .tablo th{text-align:left;font-size:12px;color:var(--soluk);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--cizgi)}
 .tablo td{padding:8px;border-bottom:1px solid var(--cizgi)}
@@ -957,14 +962,18 @@ button.git:hover{text-decoration:underline}
   <div class="menu-alt">
     <span class="menu-grup" data-m="yzBaslik">Masa YZ'si</span>
     <div class="menu-yz" id="menuYz"></div>
+    <button type="button" class="geri-bildirim" id="sssDugme" data-sss hidden>Sık sorulanlar</button>
     <button type="button" class="geri-bildirim" data-geri-bildirim>Geri bildirim yaz</button>
     <button type="button" class="geri-bildirim" data-cikis>Çıkış yap</button>
+    <button type="button" class="geri-bildirim" id="aydinlatmaDugme" data-aydinlatma hidden>Aydınlatma metni</button>
   </div>
 </nav>
 <main class="sayfa" id="sayfa"><p class="yukleniyor">Masa yükleniyor…</p></main>
 </div>
 
 <dialog id="d-kararlar" class="pencere genis"><div class="blok kararlar pencere-ic" id="kararlarIc"></div></dialog>
+<dialog id="d-aydinlatma" class="pencere genis"><div class="blok pencere-ic" id="aydinlatmaIc"></div></dialog>
+<dialog id="d-sss" class="pencere genis"><div class="blok pencere-ic" id="sssIc"></div></dialog>
 <dialog id="d-kart" class="pencere genis"><div class="modul" id="kartIc"></div></dialog>
 <dialog id="d-modul" class="pencere"><div class="modul" id="modulIc"></div></dialog>
 <dialog id="d-form" class="pencere genis"><form class="modul" id="formIc" method="dialog"></form></dialog>
@@ -1140,7 +1149,7 @@ button.git:hover{text-decoration:underline}
       // Psikologda açılış hazırlığı: alarm yok, yalnızca bu ayın seans sayısı (26 Kas).
       return '<button type="button" class="tempo hazirlik" data-tempo role="status">' +
         '<div class="baslik"><span class="nokta" aria-hidden="true"></span>Açılış hazırlığı</div>' +
-        '<div class="sayi">Bu ay ' + t.buAy + ' ' + esc(t.birim || 'seans') + ' <span>· Eşik henüz izlenmiyor</span></div></button>';
+        '<div class="sayi">' + (t.buAyGirildi === false ? 'Bu ay henüz girilmedi' : 'Bu ay ' + t.buAy + ' ' + esc(t.birim || 'seans')) + ' <span>· Eşik henüz izlenmiyor</span></div></button>';
     }
     if (t.evre === 'hazirlik') {
       var st = t.strateji || { anket: 0, anketHedef: 30, kn: 0, knHedef: 10, anketSon: 'Aralık', knSon: 'Ocak' };
@@ -1152,7 +1161,8 @@ button.git:hover{text-decoration:underline}
         '<div class="cubuk-etiket"><span>Strateji: Kasım–Ocak</span><span>Anket ' + esc(st.anketSon) + "'a, KN " + esc(st.knSon) + "'a kadar</span></div></button>";
     }
     // Elle tempoda (psikolog) bu ay henüz sayı yoksa tek bir davet (Fatoş, 16 Kas: göz şaşı olmasın).
-    if (t.kaynak === 'elle' && !(t.elle && t.elle.buAy)) {
+    // Girilmemiş ay 0 sayılmaz (11 Ara; T paketi 14): kayıt yok ya da seans boşsa davet.
+    if (t.kaynak === 'elle' && (!(t.elle && t.elle.buAy) || t.buAyGirildi === false)) {
       return '<button type="button" class="tempo bos-tempo" data-tempo role="status">' +
         '<div class="baslik"><span class="nokta" aria-hidden="true"></span>Bu ay kaç seans yaptın?</div>' +
         '<div class="sayi">Bir sayı yazman yeter. <span>Güncelle →</span></div></button>';
@@ -1160,7 +1170,7 @@ button.git:hover{text-decoration:underline}
     return '<button type="button" class="tempo ' + esc(t.durum) + '" data-tempo role="status">' +
       '<div class="gosterge-satir">' + gosterge(t) +
       '<div><div class="baslik"><span class="nokta" aria-hidden="true"></span>' + esc(t.etiket) + '</div>' +
-      '<div class="sayi">Bu ay <b>' + t.buAy + ' ' + esc(t.birim) + '</b> <span>· geçen ay ' + t.gecenAy + ' ' + esc(t.yon) + '</span></div>' +
+      '<div class="sayi">Bu ay <b>' + t.buAy + ' ' + esc(t.birim) + '</b> <span>· geçen ay ' + (t.gecenAyGirildi === false ? 'girilmedi' : t.gecenAy + ' ' + esc(t.yon)) + '</span></div>' +
       '<div class="cubuk-etiket"><span>Eşik ' + t.esik + '</span><span>' + (t.hedefEvresi ? 'Hedef ' + t.hedef : 'Hedef ' + t.hedef + ' · ' + t.esikAsilanAy + '/3 ay') + '</span>' +
       (t.kaynak === 'elle' ? '<span class="guncelle">Güncelle →</span>' : '') + '</div></div></div></button>';
   }
@@ -1243,6 +1253,70 @@ button.git:hover{text-decoration:underline}
 
   // Tanı kartında **kalın** yazı (1 Ara, Fatoş'un kart metinleri). Kaçışlı metne uygulanır.
   function kalin(s) { return String(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>'); }
+
+  // Aydınlatma metni (11 Ara): sitede yüklü sürüm HAP'ın içinde, salt okunur bir pencerede.
+  // Basit Markdown: ## / ### başlık, - madde, | tablo |, **kalın**, --- çizgi, boş satır paragraf.
+  function mdHtml(md) {
+    var satirlar = String(md).replace(/\r/g, '').split('\n'), html = '', liste = false, tablo = [];
+    function bitir() {
+      if (liste) { html += '</ul>'; liste = false; }
+      if (tablo.length) {
+        var sat = tablo.filter(function (t) { return !/^\|[\s:|-]+\|$/.test(t); }).map(function (t) { return t.replace(/^\||\|$/g, '').split('|').map(function (h) { return kalin(esc(h.trim())); }); });
+        html += '<table class="tablo"><thead><tr>' + sat[0].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          sat.slice(1).map(function (r) { return '<tr>' + r.map(function (h) { return '<td>' + h + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+        tablo = [];
+      }
+    }
+    satirlar.forEach(function (s) {
+      var t = s.trim();
+      if (/^\|.*\|$/.test(t)) { if (liste) { html += '</ul>'; liste = false; } tablo.push(t); return; }
+      if (tablo.length) bitir();
+      if (!t) { bitir(); return; }
+      if (/^---+$/.test(t)) { bitir(); html += '<hr>'; return; }
+      var b = /^(#{1,4})\s+(.*)$/.exec(t);
+      if (b) { bitir(); var n = Math.min(4, b[1].length + 1); html += '<h' + n + '>' + kalin(esc(b[2])) + '</h' + n + '>'; return; }
+      if (/^[-*]\s+/.test(t)) { if (!liste) { html += '<ul>'; liste = true; } html += '<li>' + kalin(esc(t.replace(/^[-*]\s+/, ''))) + '</li>'; return; }
+      bitir(); html += '<p>' + kalin(esc(t)) + '</p>';
+    });
+    bitir();
+    return html;
+  }
+  // SSS (iş 000106, 11 Ara): Fatoş'un onayladığı metin; değişiklik önce "HAP SSS (erken erişim)" belgesinde yapılır.
+  var SSS = [["Genel", [["HAP ne işe yarar?", "HAP senin işletmenin iş masası. İşlerini, pazarlamanı ve kararlarını tek yerde tutar. Ne zaman ne yapacağını görürsün, yapay zekâ da yanında düşünür. Seans sende, ötesi bizde."], ["Kimin için?", "Kendi işini yürüten psikolog için: danışan bulmaktan içerik hazırlamaya kadar işletmenin her şeyini çoğunlukla tek başına götüren kişi."], ["HAP'a neden danışan bilgisi girmiyor? Randevularımı tutabilir miyim?", "Bilerek böyle kurduk. HAP danışanlarının kim olduğunu bilmez; randevu, seans ve danışan kaydı tutmaz. Danışana dair her şey senin kendi düzeninde kalır. HAP'ta yalnızca işletmenin işleri durur: içerik, kanallar, kararlar, ayda kaç seans yaptığın gibi isimsiz sayılar."], ["HAP benim web sitem mi olacak?", "Hayır. HAP senin iş masan, danışanların görmez."], ["HAP bana müşteri bulur mu?", "Hayır, ve bunu söyleyen birine de dikkat et. HAP senin yerine müşteri bulmaz; müşteri bulma çabanı düzene sokar: neyi, ne zaman, kime yapacağını planlarsın, işe yarayanı görürsün, yapay zekâ da yanında düşünür. Paylaşımı yapan, insanlarla konuşan sensin."], ["HAP benim yerime paylaşım yapar ya da mesaj gönderir mi?", "Hayır. HAP ve yapay zekâ hiçbir yerde yayın yapmaz, kimseye mesaj göndermez. Metni birlikte hazırlarsınız, yayını sen yaparsın."], ["Masa, modül, yapay zekâ ne demek?", "Masa bir işin bütünüdür; erken erişimde Pazarlama Masası var. Modül masanın altındaki uzmanlık odasıdır: İçerik ve Görünürlük. Her masa ve modülün kendi yapay zekâsı var; o alanın işini bilir, karar senin."]]], ["Erken erişim", [["Erken erişim ücretsiz mi? Ne kadar sürüyor?", "Evet. Erken erişim üç ay sürer ve bu sürede kurulum, kullanım ve yapay zekâ desteği dahil senden hiçbir ücret istenmez. Başlangıç ve bitiş tarihin, sözleşmenin sana özel kopyasında yazar."], ["Erken erişim ne demek, HAP bitmiş bir ürün mü?", "Henüz değil. Erken erişim, HAP'ın geliştirme ve deneme dönemidir. Bu sürede ekranlar ve özellikler değişebilir, ara ara kısa kesintiler olabilir. Önemli değişiklikleri önceden haber veririz. Senin görüşlerin HAP'ı birlikte geliştirmemizi sağlar."], ["Üç ay sonra ne olur?", "Erken erişim bitince sana erken erişime özel, indirimli bir abonelik teklifi yaparız. Teklifin ücreti ve koşulları sana yazılı gelir."], ["Ücretli kullanım kendiliğinden başlar mı?", "Hayır. Sen açıkça kabul etmeden ücretli abonelik başlamaz."], ["Teklifi kabul etmezsem verilerim ne olur?", "İstersen verilerin 30 gün içinde sana teslim edilir ya da silinir. Bir şey istemezsen, erken erişimin bitişinden itibaren en geç 3 ay içinde silinir."], ["Erken erişimden vazgeçebilir miyim?", "Evet, istediğin zaman. WhatsApp'tan ya da e-postayla yazman yeter. Kayıtların, istersen önce sana teslim edilir ve ayrılışından itibaren en geç 30 gün içinde silinir."]]], ["Yapay zekâ", [["HAP'ta hangi yapay zekâ kullanılıyor?", "Erken erişimde HAP'ın yapay zekâsı Anthropic'in Claude modelidir."], ["Yapay zekâyı kullanmak zorunda mıyım?", "Hayır, kullanıp kullanmamak senin tercihin. İşlerini kendin yürütebilir, istediğinde yardım isteyebilirsin. Yapay zekâyı masanın sol menüsündeki \"Masa YZ'si\" bölümünden açıp kapatabilirsin. Kapalıyken HAP'ın geri kalanı çalışmaya devam eder."], ["Yazdıklarım nereye gidiyor?", "Yapay zekâya yalnızca sana hitap edebilmesi için ilk adın, o anki sorun ve cevap için gereken işletme bilgisi gider. Soyadın, e-posta adresin ve telefon numaran gitmez. Aradaki sunucu (Netlify) yazışmanın içeriğini kaydetmez."], ["Yazışmalarım saklanıyor mu?", "HAP yazışmayı sen cevabı okuyunca siler; okumazsan birkaç saat içinde siler. Günün ilk notu (masayı o gün ilk açtığında yapay zekânın yazdığı durum notu) bir gün saklanır. Anthropic yazışmaları model eğitiminde kullanmaz ve en geç 30 gün içinde siler; kullanım politikasının ihlali şüphesi ya da yasal zorunluluk varsa daha uzun saklayabilir."], ["Yapay zekâ benden öğreniyor mu?", "Kendi başına öğrenmez. Sohbetler kısa sürede silinir, yapay zekâ dünkü konuşmayı hatırlamaz. Öğrenen senin işletmen: kararların, masa kuralların ve kapattığın işlerin notları HAP'ta kalır, yapay zekâ her konuşmada bunları okur. Yapay zekâ bir karar önerebilir; sen onaylarsan kayda geçer, onaylamazsan hiçbir şey değişmez."], ["Yapay zekâ yanlış bir şey söylerse?", "Yapay zekânın cevapları öneridir; hatalı, eksik ya da güncel olmayan bilgi içerebilir. Önemli bir bilgiyi kullanmadan önce kontrol et; karar senin. Yanlış bir cevap görürsen Geri bildirim düğmesinden yazarsan düzeltmemize yardım etmiş olursun."], ["Yapay zekâya danışanlarımla ilgili soru sorabilir miyim?", "Hayır. HAP ve yapay zekâ psikolojik değerlendirme, tanı, tedavi ya da klinik karar aracı değildir. Danışanlarına ya da başka kişilere ait bilgileri (ad, rumuz, seans bilgisi, kişiyi tanıtabilecek her şey) yazma."], ["Kullanım sınırı var mı?", "Evet. Erken erişimde yapay zekâ için aylık bir kota ve günde 40 soruluk bir sınır var. Sınır dolarsa yeni sorular bir sonraki döneme kadar durur; HAP'ın geri kalanı çalışmaya devam eder. Kota için senden ayrıca ücret alınmaz."]]], ["Veri ve gizlilik", [["Verilerim nerede duruyor?", "Erken erişimde HAP yurt dışındaki altyapı sağlayıcılarının sunucularında çalışır: site ve veri tabanı için Wix, yapay zekâ isteklerinin iletilmesi için Netlify, yapay zekâ için Anthropic. Seninle e-posta ve WhatsApp yazışmalarımız Google ve Meta üzerinden yürür; HAP'a girdiğin kayıtlar bu sağlayıcılara aktarılmaz. Yurt dışına aktarımın KVKK kapsamındaki hukuki dayanağı ücretli döneme geçmeden önce tamamlanır ve sana yazılı bildirilir; bunu kabul etmezsen verilerini alarak erken erişimden istediğin an ücretsiz ayrılabilirsin."], ["Başka psikologlar benim HAP'ımı görebilir mi?", "Hayır. Her psikoloğun HAP'ı ayrı kurulur, kimse başkasınınkini görmez. Kayıtlarına bizim tarafımızda yalnızca teknik destek ve bakım için, gerektiği ölçüde erişilir."], ["Verilerim satılıyor ya da reklamda kullanılıyor mu?", "Hayır. Kayıtların gizli tutulur; satılmaz, reklam amacıyla kullanılmaz ve kanuni zorunluluk dışında üçüncü kişilere açıklanmaz. Adın ve görüşlerin yazılı onayın olmadan tanıtımda kullanılmaz."], ["HAP'ta yazdığım ve yapay zekâyla ürettiğim metinler kimin?", "Senin. HAP'a girdiğin içerik ve kayıtlar üzerindeki haklar sana ait. Yapay zekâ yardımıyla ürettiğin metinler üzerinde hiçbir hak iddia etmeyiz; dilediğin gibi kullanabilirsin."], ["Verilerimi indirmek ya da sildirmek istersem?", "Bize yazman yeter. İndirme ya da silme talebin en geç 30 gün içinde karşılanır. İndirmede verilerin yaygın bir dosya biçiminde sana teslim edilir. Yasal olarak saklanması gereken kayıtlar, bu yükümlülük bitene kadar tutulabilir."], ["Kayıtlarım ne kadar saklanıyor?", "Hesap ve işletme kayıtların sözleşme süresince saklanır. Kullanım ve güvenlik kayıtları en fazla 1 yıl, WhatsApp mesajları konuşma bittikten sonra en fazla 1 yıl, sözleşme kabul kaydı ve yasal kayıtlar kanuni süre kadar saklanır. Ayrılınca ve teklifi kabul etmeyince ne olduğu \"Erken erişim\" bölümünde."], ["Bir veri ihlali olursa haberim olur mu?", "Evet. Verilerini etkileyen bir güvenlik ihlalinden haberdar olursak sana en geç 72 saat içinde e-posta ve WhatsApp'tan bildiririz: nelerin etkilendiğini, aldığımız önlemleri ve senin yapman gerekenleri."], ["KVKK haklarımı nasıl kullanırım?", "HAP'a kayıtlı e-posta adresinden fm.icen@gmail.com'a yaz. Başvurunda adın, soyadın, iletişim bilgin ve talebinin konusu olsun. En geç 30 gün içinde ücretsiz cevaplanır; cevaptan memnun kalmazsan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin. Haklarının tam listesi Aydınlatma Metni'nde."]]], ["Kullanım", [["Telefondan kullanabilir miyim?", "Evet, ama yalnızca Kontrol Paneli. Telefonda işlerini görür, yeni iş girer, bir işi bitirebilirsin. Masa, İçerik ve Görünürlük bilgisayarda açılır; yapay zekâyla sohbet de bilgisayarda. Telefonda HAP'ı yer imlerine eklersen tek dokunuşla açılır."], ["Şifremi unutursam?", "Giriş ekranında \"Şifremi unuttum\"a tıkla ve e-posta adresini yaz. Gelen e-postadaki bağlantıyı aç, yeni şifreni iki kez yaz. Telefondan da yapabilirsin. E-posta birkaç dakika içinde gelmezse istenmeyen (spam) klasörüne bak; yine bulamazsan bize yaz."], ["Nasıl çıkış yaparım?", "Kontrol Paneli'nde sağ üstteki \"Çıkış\" düğmesine, masada sol menünün altındaki \"Çıkış yap\" düğmesine bas. Ortak kullanılan bir bilgisayardaysan işin bitince çıkış yapmayı unutma."], ["Asistanım da kullanabilir mi?", "Erken erişimde HAP tek kullanıcılı, hesap senin. Giriş bilgilerini başkasıyla paylaşma. Ekip kullanımı sonraki sürümlerde."], ["Meslektaşım da HAP kullanmak isterse?", "HAP işletme başına kurulur. Meslektaşın da isterse bize yazsın; erken erişim için ayrıca konuşuruz ve ona kendi HAP'ını kurarız."], ["Bir hata bulursam ne yapayım?", "Hatayı gördüğün ekrandaki \"Geri bildirim\" düğmesinden yaz: ne yapmaya çalışıyordun, ne oldu. Ekran görüntüsü göndermek istersen WhatsApp'tan yaz: +90 538 341 91 62. Göndermeden önce görüntüde danışanlarına ya da başka kişilere ait bir bilgi olmadığına bak; gerekirse o kısmı karala."], ["Bir özelliğin eklenmesini istiyorum.", "Çok iyi, yine \"Geri bildirim\" düğmesinden yaz. Önerilerin değerlendirilir ve HAP'ı birlikte geliştirmeye çalışırız; her önerinin ekleneceği garanti edilmez."]]], ["Destek", [["Takıldığımda kime, nasıl ulaşırım?", "Bize WhatsApp'tan (+90 538 341 91 62) ya da e-postayla (fm.icen@gmail.com) yazabilirsin; en kısa sürede döneriz. HAP'ın içinden yazmak istersen \"Geri bildirim\" düğmesi de bize ulaşır. Mesajına danışanlarına ait bilgi koyma."], ["Kullanım kılavuzu nerede?", "Kurulumda sana PDF olarak gönderdik. Kaybolursa yaz, yeniden gönderelim."]]], ["Yapay zekâyla konuşma ipuçları", [["Yapay zekâdan en iyi sonucu nasıl alırım?", "Yapay zekâ ne istediğini ne kadar net bilirse o kadar isabetli cevap verir. Şunlar işini kolaylaştırır:\n- **Ne istediğini tek cümleyle söyle.** \"Instagram için kısa bir gönderi taslağı yaz\" ya da \"Bu hafta ne paylaşsam, üç fikir ver.\"\n- **Bir seferde tek iş iste.** Biri bitince sıradakine geçin.\n- **Cevabı yönlendir.** \"Bana sadece başlık önerileri lazım\", \"daha kısa olsun\", \"bana siz diye hitap et\" gibi tercihlerini söyle; baştan başlamana gerek yok.\n- **Doğru yerde sor.** Gönderi ve metin işleri İçerik'te, kanal ve profil işleri Görünürlük'te, genel strateji masada. Yapay zekâ seni doğru yere yönlendirir; \"Masaya sor ↗\" düğmesi soruyu masaya taşır.\n- **Son sözü sen söyle.** Öneriyi beğendiğin kadarıyla al, değiştirmek istediğin yeri söyle, birlikte geliştirin.\n\nBeklediğin cevabı alamadığın bir an olursa Geri bildirim düğmesinden yaz; HAP'ı birlikte geliştiriyoruz."], ["İşe yarayan birkaç örnek cümle", "- \"Bu ay hangi konulara odaklanayım? Kısa bir liste yap.\"\n- \"Kaygı üzerine bir LinkedIn yazısı düşünelim, önce genel hatlarını çıkar.\"\n- \"Bu konuda yayına hazır bir taslak yaz.\"\n- \"Yazdığım şu metni oku, göndermeden önce neye dikkat etmeliyim?\"\n- \"Google işletme profilimde neler mutlaka olmalı?\"\n\nSohbette işletmenden söz et; bir örnek vermek istersen kimseyi tanıtmayan genel bir anlatım kullan. Danışanlarına ve başka kişilere ait bilgiler HAP'ın dışında kalır."]]]];
+  function sssAc() {
+    var bolumler = SSS.map(function (g) {
+      return '<section class="sss-grup"><h3>' + esc(g[0]) + '</h3>' + g[1].map(function (q) {
+        return '<details class="sss-soru"><summary>' + esc(q[0]) + '</summary><div class="sss-cevap">' + mdHtml(q[1]) + '</div></details>';
+      }).join('') + '</section>';
+    }).join('');
+    $('sssIc').innerHTML = '<header><div><h2>Sık sorulanlar</h2><p>Erken erişim</p></div><div class="sag-ust"><button type="button" class="kapat" data-kapat aria-label="Kapat">×</button></div></header>' +
+      '<div style="padding:0 20px 20px"><input type="search" id="sssAra" placeholder="Sorularda ara…" autocomplete="off" style="width:100%;margin:4px 0 8px">' +
+      '<p class="kucuk" id="sssYok" hidden>Aradığını bulamadıysan "Geri bildirim yaz" düğmesinden sor; cevabı buraya da ekleriz.</p>' + bolumler + '</div>';
+    $('sssAra').addEventListener('input', function () {
+      var a = this.value.trim().toLocaleLowerCase('tr-TR'), bulundu = 0;
+      Array.prototype.forEach.call($('sssIc').querySelectorAll('.sss-grup'), function (g) {
+        var gor = 0;
+        Array.prototype.forEach.call(g.querySelectorAll('.sss-soru'), function (d) {
+          var e = !a || d.textContent.toLocaleLowerCase('tr-TR').indexOf(a) >= 0;
+          d.hidden = !e; if (e) gor++;
+          d.open = !!a && e;
+        });
+        g.hidden = !gor; bulundu += gor;
+      });
+      $('sssYok').hidden = bulundu > 0;
+    });
+    ac('d-sss');
+  }
+
+  function aydinlatmaAc() {
+    $('aydinlatmaIc').innerHTML = '<header><div><h2>Aydınlatma metni</h2></div><div class="sag-ust"><button type="button" class="kapat" data-kapat aria-label="Kapat">×</button></div></header><p class="yukleniyor" style="padding:16px">Yükleniyor…</p>';
+    ac('d-aydinlatma');
+    istek('aydinlatmaGetir', {}).then(function (a) {
+      if (!a) { $('aydinlatmaIc').querySelector('.yukleniyor').textContent = 'Bu sitede aydınlatma metni yüklü değil.'; return; }
+      $('aydinlatmaIc').innerHTML = '<header><div><h2>' + esc(a.baslik) + '</h2>' + (a.surum ? '<p>Sürüm: ' + esc(a.surum) + '</p>' : '') + '</div><div class="sag-ust"><button type="button" class="kapat" data-kapat aria-label="Kapat">×</button></div></header>' +
+        '<div class="aydinlatma-metin" style="padding:4px 20px 20px;line-height:1.55;max-height:70vh;overflow:auto">' + mdHtml(a.metin) + '</div>';
+    }, function (h) { $('aydinlatmaIc').querySelector('.yukleniyor').textContent = h.message; });
+  }
 
   function tanitBlok(kod) {
     var m = VERI.masa;
@@ -1621,6 +1695,10 @@ button.git:hover{text-decoration:underline}
       if (adEl) adEl.textContent = '';
       lg.hidden = false;
     } else adUstte();
+    var ay = $('aydinlatmaDugme');   // 11 Ara: sitede aydınlatma metni yüklüyse görünür
+    if (ay) ay.hidden = !VERI.aydinlatmaVar;
+    var sd = $('sssDugme');   // 11 Ara (iş 000106): SSS yalnızca psikolog profilinde
+    if (sd) sd.hidden = !VERI.sssVar;
     var y = VERI.yz;
     $('menuYz').innerHTML = (y.etkin
       ? '<span><b class="acik">● Açık</b> · bu ay ≈ ' + y.buAyTL.toLocaleString('tr-TR') + ' / ' + y.aylikSinirTL + ' TL</span><span>' + y.buAyIstek + ' istek' + (y.sinirDoldu ? ' · <b style="color:var(--kirmizi)">sınır doldu</b>' : '') + '</span>'
@@ -1871,7 +1949,8 @@ button.git:hover{text-decoration:underline}
       alan('Rolü', girdi('rol', k.rol, 'text', ' maxlength="300"'), true) +
       alan('Durum', secim('durum', [['guncel', 'Güncel'], ['bekliyor', 'Düzeltme bekliyor'], ['kontrol', 'Kontrol edilmedi']], k.durum), true) +
       alan('Not', '<textarea name="not" maxlength="1000">' + esc(k.not) + '</textarea>', true),
-      function (v) { v.id = id; return islemYap('kanalGuncelle', v, 'Kanal güncellendi.'); });
+      function (v) { v.id = id; return islemYap('kanalGuncelle', v, 'Kanal güncellendi.'); },
+      '<button type="button" class="ikincil" data-kanal-sil="' + esc(k.id) + '" style="margin-left:auto">Kanalı sil</button>');   // 11 Ara
   }
 
   function yapildiFormu(isId) {
@@ -1922,10 +2001,14 @@ button.git:hover{text-decoration:underline}
 
   function yzAyarFormu() {
     var y = VERI.yz;
-    formAc("Masa YZ'si", '<p class="tam ozet" style="margin:0">YZ etkinleştirilince sorulara yanıt verir. Her yanıtın tahmini maliyeti token sayısından hesaplanır; ay içinde sınıra ulaşınca kendiliğinden durur. Bu ay: ' + y.buAyIstek + ' istek, ≈ ' + y.buAyTL.toLocaleString('tr-TR') + ' TL.' +
+    var tlYok = y.sinirSabit !== false;   // 11 Ara (Fatoş): psikolog sitelerinde TL ve token gösterilmez
+    var ozet = tlYok
+      ? '<p class="tam ozet" style="margin:0">YZ açıkken sorularına yanıt verir. Bu ay: ' + y.buAyIstek + ' yanıt. Günde en çok ' + (y.gunlukSinir || 40) + ' soru sorabilirsin; aylık kota dolarsa yeni ayda kendiliğinden yeniden açılır.' + (y.sinirDoldu ? ' <b>Bu ayın kotası doldu.</b>' : '') + '</p>'
+      : null;
+    formAc("Masa YZ'si", ozet ? ozet + alan('Durum', secim('etkin', [['1', 'Açık'], ['0', 'Kapalı']], y.etkin ? '1' : '0')) + alan('Kişi başı günlük soru', girdi('gunluk', y.gunlukSinir || 40, 'number', ' min="5" max="500"')) : ('<p class="tam ozet" style="margin:0">YZ etkinleştirilince sorulara yanıt verir. Her yanıtın tahmini maliyeti token sayısından hesaplanır; ay içinde sınıra ulaşınca kendiliğinden durur. Bu ay: ' + y.buAyIstek + ' istek, ≈ ' + y.buAyTL.toLocaleString('tr-TR') + ' TL.' +
       (y.ortGirdiToken ? ' İstek başına ortalama ≈ ' + y.ortGirdiToken.toLocaleString('tr-TR') + ' token okunuyor (en büyük ' + y.enBuyukGirdi.toLocaleString('tr-TR') + '); bu sayı aylar içinde hızla büyürse bağlam şişiyor demektir.' : '') + '</p>' +
       alan('Durum', secim('etkin', [['1', 'Açık'], ['0', 'Kapalı']], y.etkin ? '1' : '0')) + (y.sinirSabit === false ? alan('Aylık sınır (TL)', girdi('tl', y.aylikSinirTL, 'number', ' min="10" max="500"')) : '<p class="tam ozet" style="margin:0">Aylık sınır: ' + y.aylikSinirTL + ' TL (sabit).</p>') +
-      alan('Kişi başı günlük soru', girdi('gunluk', y.gunlukSinir || 40, 'number', ' min="5" max="500"')),
+      alan('Kişi başı günlük soru', girdi('gunluk', y.gunlukSinir || 40, 'number', ' min="5" max="500"'))),
       function (v) {
         return (y.sinirSabit === false ? islemYap('yzSiniri', { tl: v.tl }) : Promise.resolve()).then(function () { return islemYap('yzGunlukSiniri', { sayi: v.gunluk }); }).then(function () { return islemYap('yzEtkinlestir', { etkin: v.etkin === '1' }, v.etkin === '1' ? "Masa YZ'si açık." : "Masa YZ'si kapalı."); });
       });
@@ -2015,6 +2098,8 @@ button.git:hover{text-decoration:underline}
     if (d.modulAc) { modulDiyalogu(d.modulAc); return; }
     if (t.hasAttribute('data-tempo-ayar')) { tempoFormu(); return; }
     if (t.hasAttribute('data-tempo')) { if (VERI.tempo && VERI.tempo.kaynak === 'elle' && VERI.tempo.evre !== 'hazirlik') aylikFormu(); else tempoFormu(); return; }
+    if (t.hasAttribute('data-aydinlatma')) { aydinlatmaAc(); return; }   // 11 Ara
+    if (t.hasAttribute('data-sss')) { sssAc(); return; }   // 11 Ara (iş 000106)
     if (t.hasAttribute('data-geri-bildirim')) { geriBildirimFormu(t.hasAttribute('data-izlenim')); return; }
     if (t.hasAttribute('data-cikis')) { gonder({ tip: 'cikis' }); return; }   // 5 Ara: oturumu kapat
     if (t.hasAttribute('data-yz-ayar') || t.hasAttribute('data-yz-ac')) { yzAyarFormu(); return; }
@@ -2025,6 +2110,7 @@ button.git:hover{text-decoration:underline}
     }
     if (d.icerikYeni !== undefined) { icerikFormu(null, d.icerikYeni); return; }
     if (d.icerikDuzenle) { kapat('d-kart'); icerikFormu(icerikBul(d.icerikDuzenle)); return; }
+    if (d.kanalSil) { if (window.confirm('Bu kanal listeden silinsin mi? Geri alınamaz.')) { islemYap('kanalSil', { id: d.kanalSil }, 'Kanal silindi.').then(function () { kapat('d-form'); }); } return; }
     if (d.icerikSil) { if (window.confirm('Bu içerik silinsin mi? Geri alınamaz.')) { islemYap('icerikSil', { id: d.icerikSil }, 'Silindi.').then(function () { kapat('d-form'); }); } return; }
     if (d.icerikYayinda) { islemYap('icerikDurumu', { id: d.icerikYayinda, durum: 'yayinda' }, 'Yayında olarak işaretlendi.').then(function () { kapat('d-kart'); }); return; }
     if (d.icerikYz) {
@@ -2051,7 +2137,7 @@ button.git:hover{text-decoration:underline}
       if (a) yzGonder(null, null, { tur: 'rehber', adim: Number(d.rehberSor) }, 'İlk gün: ' + a.ad);
       return;
     }
-    if (d.igneKaldir) { islemYap('igneKaldir', { id: d.igneKaldir }, 'Mantar panodan kaldırıldı.'); return; }
+    if (d.igneKaldir) { islemYap('igneKaldir', { id: d.igneKaldir }).then(function (s) { bildir(s && s.fikirSilindi ? 'Mantar panodan kaldırıldı; bağlı fikir kartı da silindi.' : 'Mantar panodan kaldırıldı.'); }, function () {}); return; }
     if (t.id === 'igneDugme') { igneBaslat(); return; }
     if (d.igneHedef) { igneTamamla(d.igneHedef); return; }
     if (t.hasAttribute('data-igne-vazgec')) { igneSecimi = null; ciz(); return; }

@@ -385,7 +385,10 @@ export function ileriDuraklar(asama) {
 // Durağın şu an izin verdiği işlemler (panel düğmeleri için).
 export function izinliDurakIslemleri(durum) {
   const { asama, durum: d } = durum;
-  if (asama === KISA_YOL_ASAMASI || asama === GIRIS_DURAGI || asama === SONUC_DURAGI) return [];
+  // Kısa yol (takip) işleri "Bitti" ile kapanır; yapılmayacaksa gerekçeyle iptal edilir
+  // (Fatoş, 11 Ara: yapılmayan iş "Bitti"ye gitmesin, geçmiş yanıltmasın).
+  if (asama === KISA_YOL_ASAMASI) return (d === 'tamamlandi' || d === 'iptal') ? [] : ['iptal'];
+  if (asama === GIRIS_DURAGI || asama === SONUC_DURAGI) return [];
   if (d === 'tamamlandi' || d === 'iptal') return [];
   // Talep bekleniyor: kişi yazınca evet; olgunlaşmış gelirse ileri atla.
   // Başla / Beklet yok; 14 gün dolunca sistem kapatır.

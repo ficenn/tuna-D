@@ -110,7 +110,9 @@ function sayfaAdresi() {
 // Oturum yoksa panelde giriş bağlantısı çıkar (25 Kas); oturum var ama rol yoksa
 // insan bize yazar: rolü biz veririz, kimse kendi kendine HAP'a giremez.
 const GIRIS_GEREK = 'HAP\'ı görmek için oturum açman gerekiyor.';
-const ROL_YOK = 'Hesabın henüz HAP\'a bağlanmamış ("HAP Ekibi" rolü yok). Lütfen bize yaz, hemen bağlayalım.';
+// 11 Ara (Tuna): rol verilmeden giren kişi için. Wix, üyelik onaylanınca "Üyelik talebiniz onaylandı"
+// e-postasını kendisi gönderir; bu yüzden onay, rol verildikten hemen sonra/aynı anda yapılır.
+const ROL_YOK = 'Hesabının kurulumu henüz tamamlanmadı. Lütfen tamamlanmasını bekle; kurulum bitince e-posta ile haber vereceğiz. Uzun sürerse bize WhatsApp\'tan yazabilirsin.';
 function yetkiMetni() { return authentication.loggedIn() ? ROL_YOK : GIRIS_GEREK; }
 function girisAc() { authentication.promptLogin({ mode: 'login', modal: true }).catch(() => {}); }
 

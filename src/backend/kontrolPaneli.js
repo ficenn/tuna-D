@@ -314,6 +314,8 @@ export async function isDetayiHazirla(isId) {
   const islemler = [];
   if (ozet.asama === GIRIS_DURAGI && ozet.durum === 'devam_ediyor') islemler.push('yzsizTamamla');
   if (ozet.asama === KISA_YOL_ASAMASI && ozet.durum === 'sirada') islemler.push('yapildi');
+  // Yapılmayacak iş (11 Ara): "Bitti" yerine gerekçeyle iptal (Süleyman: durakIslemi 'iptal').
+  if (islemler.includes('yapildi')) islemler.push('iptal');
   // Ar-Ge işi kapanırken çözüm Pazarlama'ya not olarak gönderilebilir.
   if (islemler.includes('yapildi') && k.kategori === 'D') islemler.push('cozumNotu');
   // Yönetim işi "ne çıktı, neden" notu yazılmadan kapanmaz.

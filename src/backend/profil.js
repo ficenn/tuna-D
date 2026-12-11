@@ -83,7 +83,7 @@ const ILK_ADIMLAR_PSIKOLOG = {
 // yoksa tuna:D'de 3 (eski kural), psikologda belirlenmemiş (null).
 export const PROFILLER = {
   tunad: { kategoriler: ['A', 'B', 'C', 'D', 'Y'], sayfalar: ['yonetim', 'pazarlama', 'icerik', 'gorunurluk'], musteri: true, kn: true, istatistik: ISTAT_TUNAD, tempo: TEMPO_TUNAD, metinler: {}, ilkAdimlar: {}, ritim: 3 },
-  psikolog: { kategoriler: ['B', 'C'], sayfalar: ['pazarlama', 'icerik', 'gorunurluk'], musteri: false, kn: false, istatistik: ISTAT_PSIKOLOG, tempo: TEMPO_PSIKOLOG, metinler: METIN_PSIKOLOG, ilkAdimlar: ILK_ADIMLAR_PSIKOLOG, ritim: null }
+  psikolog: { kategoriler: ['B', 'C'], sayfalar: ['pazarlama', 'icerik', 'gorunurluk'], musteri: false, kn: false, istatistik: ISTAT_PSIKOLOG, tempo: TEMPO_PSIKOLOG, metinler: METIN_PSIKOLOG, ilkAdimlar: ILK_ADIMLAR_PSIKOLOG, ritim: null, sss: true }
 };
 
 export async function kurulumProfili() {
