@@ -28,7 +28,7 @@ import { DURAKLAR } from './rota';
 import { gunEkle } from './suleyman';
 import {
   tempoHesapla, kararlariGetir, igneleriGetir, icerikleriGetir, istatistikleriGetir, kanallariGetir,
-  rehberDurumu, yzDurumu, yeniGelenMi, isOzeti, haftaBasi, isleriGetir, haftalikRitim, HANE, KARAR_MASASI, ayarGetir
+  rehberDurumu, yzDurumu, yeniGelenMi, isOzeti, haftaBasi, isleriGetir, haftalikRitim, HANE, KARAR_MASASI, ayarGetir, panoButcesi
 } from './masaVeri';
 import { YZ_SAYFALARI, sabahNotu } from './yzMasa';
 import { profilKurallari, isletmeKimligi } from './profil';
@@ -244,7 +244,7 @@ export async function masaSayfasiHazirla(kod, dil = 'tr', simdi = new Date(), se
     ozet: isOzeti(haneSatirlari, kayitlar.items, simdi),
     tempo,
     kararlar,
-    igneler,
+    igneler: panoButcesi(igneler).map(({ yzMetin, ...i }) => i), // her notta yz: tam | kisa | yok (14 Ara)
     icerik,
     istatistik,
     istatAlanlari: kural.istatistik, // haftalık istatistik sütunları ve formu (000053)

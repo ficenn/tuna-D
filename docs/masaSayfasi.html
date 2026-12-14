@@ -326,6 +326,10 @@ body.bos-mod .sohbet .mesaj:not(:first-child){display:none}
 .igne-liste li{display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:start}
 .igne-liste b{display:block;font-size:13.5px;line-height:1.35}
 .igne-liste span{font-size:12px;color:var(--soluk)}
+.igne-uzun>summary{cursor:pointer;list-style:none}.igne-uzun>summary::-webkit-details-marker{display:none}
+.igne-kisalt{display:none;font-size:12px;color:var(--ana-koyu)}.igne-uzun[open] .igne-kisa{display:none}.igne-uzun[open] .igne-kisalt{display:inline}.igne-tam{font-size:13.5px;line-height:1.45;white-space:pre-wrap;font-weight:600}
+.yz-gorus{font-style:normal;color:var(--sari)}
+.pano-uyari{margin:10px 16px 0;padding:8px 10px;border-radius:8px;background:var(--sari-z);color:var(--sari);font-size:12.5px;line-height:1.45}
 .igne-ikon{width:10px;height:10px;border-radius:50%;background:var(--kirmizi);margin-top:4px}
 .hedef{font-style:normal;font-weight:600;padding:0 6px;border-radius:4px}
 .h-karar{background:var(--sari-z);color:var(--sari)}
@@ -1326,13 +1330,30 @@ button.git:hover{text-decoration:underline}
       '<div class="kart-ic">' + (m.kart ? '<p class="kart-metin">' + kalin(esc(m.kart)) + '</p>' : '<p class="kart-metin">' + esc(T.taniBos) + '</p>') + '</div></details>';
   }
 
+  // 14 Ara: uzun not açılınca/kapanınca panonun kaydırması notun başına gelir (yan kolonda pano kısa ve kaydırmalı).
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d.classList || !d.classList.contains('igne-uzun')) return;
+    var liste = d.closest('.igne-liste'), li = d.closest('li');
+    if (liste && li && liste.scrollHeight > liste.clientHeight) liste.scrollTop = li.offsetTop - liste.offsetTop - 6;
+  }, true);
+
   function igneBlok() {
     var ig = VERI.igneler || [];
     var liste = ig.map(function (i) {
-      return '<li><span class="igne-ikon" aria-hidden="true"></span><div><b>' + esc(i.metin.length > 220 ? i.metin.slice(0, 219) + '…' : i.metin) + '</b><span>' + esc(i.kaynak || i.kimEkledi || '') + ' · ' + esc(isoKisa(i.tarih)) +
-        ' → <em class="hedef h-' + esc(i.hedef) + '">' + esc(T.hedef[i.hedef] || i.hedef) + '</em></span></div><button type="button" class="kaldir" data-igne-kaldir="' + esc(i.id) + '" title="Mantar panodan kaldır" aria-label="Mantar panodan kaldır">×</button></li>';
+      // 14 Ara: uzun not açılır (tamamı okunur); YZ'nin notu nasıl gördüğü etiketle yazar.
+      var uzun = i.metin.length > 220;
+      var govde = uzun
+        ? '<details class="igne-uzun"><summary><b class="igne-kisa">' + esc(i.metin.slice(0, 219)) + '…</b><span class="igne-kisalt">Kısalt ▲</span></summary><div class="igne-tam">' + esc(i.metin) + '</div></details>'
+        : '<b>' + esc(i.metin) + '</b>';
+      var yzEtiket = i.yz === 'kisa' ? ' · <em class="yz-gorus" title="Bu notun yalnızca başı YZ\'ye gidiyor">YZ kısaltılmış görüyor</em>'
+        : i.yz === 'yok' ? ' · <em class="yz-gorus" title="Bu not YZ\'ye gitmiyor">YZ görmüyor</em>' : '';
+      return '<li><span class="igne-ikon" aria-hidden="true"></span><div>' + govde + '<span>' + esc(i.kaynak || i.kimEkledi || '') + ' · ' + esc(isoKisa(i.tarih)) +
+        ' → <em class="hedef h-' + esc(i.hedef) + '">' + esc(T.hedef[i.hedef] || i.hedef) + '</em>' + yzEtiket + '</span></div><button type="button" class="kaldir" data-igne-kaldir="' + esc(i.id) + '" title="Mantar panodan kaldır" aria-label="Mantar panodan kaldır">×</button></li>';
     }).join('');
     return '<section class="blok pano" aria-label="' + esc(T.igneBaslik) + '"><header><div><h2>' + esc(T.igneBaslik) + '</h2><p>' + esc(T.igneAlt) + '</p></div><span class="sayac">' + (ig.length || '') + '</span></header>' +
+      (ig.some(function (i) { return i.yz === 'kisa' || i.yz === 'yok'; })
+        ? '<p class="pano-uyari">Panodaki notların bir kısmı YZ\'ye kısaltılarak gidiyor ya da hiç gitmiyor. YZ\'nin hepsini tam görmesini istersen işi biten notları kaldır. Kısaltılmış bir notu sorarken ilgili kısmı sohbete yapıştır.</p>' : '') +
       (ig.length ? '<ul class="igne-liste">' + liste + '</ul>' : '<p class="bos-not">' + esc(T.igneBos) + '</p>') + '</section>';
   }
 
