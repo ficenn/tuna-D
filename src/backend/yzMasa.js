@@ -25,7 +25,7 @@ import { tohumlar } from './baglamTohum';
 import { ILK_ADIMLAR } from './masaSayfasi';
 import {
   yzDurumu, yzKullanimEkle, tempoHesapla, kararlariGetir, icerikleriGetir, istatistikleriGetir,
-  kanallariGetir, haftaBasi, metin, isleriGetir, ayarGetir, igneleriGetir, haftalikRitim, KARAR_MASASI, HANE
+  kanallariGetir, haftaBasi, metin, isleriGetir, ayarGetir, igneleriGetir, haftalikRitim, KARAR_MASASI, HANE, panoButcesi, PANO_KISA_ISARET
 } from './masaVeri';
 import { profilKurallari } from './profil';
 
@@ -195,8 +195,9 @@ export async function durumMetni(sayfa, simdi = new Date()) {
       : `İçerik ritmi: haftalık ritim henüz belirlenmedi (İçerik sayfasındaki şeritten seçilir). Haftada kaç içerik olması gerektiğini sen söyleme; ritmi kullanıcıya sor ya da belirlemesini öner. Bu hafta ${doluGunler.size} gün planlı içerik var.`,
     `Fikir havuzu: ${hafta.fikirler.map((f) => f.baslik).slice(0, 15).join(' | ') || '(boş)'}`,
     '',
-    'Mantar pano (iğnelenenler; kullanıcının "önümde dursun" dediği notlar, yeniden eskiye):',
-    ...(igneler.length ? igneler.slice(0, 8).map((i) => `- ${String(i.metin || '').replace(/\s+/g, ' ').slice(0, 160)} (${i.hedefEtiketi || i.hedef}${i.tarih ? `, ${String(i.tarih).slice(0, 10)}` : ''})`) : ['- (yok)']),
+    `Mantar pano (iğnelenenler; kullanıcının "önümde dursun" dediği notlar, yeniden eskiye). Sonu "${PANO_KISA_ISARET}" ile biten notun yalnızca başını görüyorsun: o notun geri kalanı hakkında "geçmiyor" ya da "yok" deme; görmediğini söyle ve kullanıcıdan ilgili kısmı sohbete yapıştırmasını iste.`,
+    ...(igneler.length ? panoButcesi(igneler).filter((i) => i.yz !== 'yok').map((i) => `- ${i.yzMetin} (${i.hedefEtiketi || i.hedef}${i.tarih ? `, ${String(i.tarih).slice(0, 10)}` : ''})`) : ['- (yok)']),
+    ...(igneler.length > 8 ? [`(Panoda ${igneler.length - 8} eski not daha var; onları görmüyorsun.)`] : []),
     '',
     'Haftalık istatistik (yeniden eskiye):',
     ...(istat.length ? istat.map((s) => `- ${s.hafta}: ${istatAlanlari.map((a) => `${a.etiket} ${s[a.alan] ?? '?'}`).join(', ')}`) : ['- (henüz girilmedi)']),

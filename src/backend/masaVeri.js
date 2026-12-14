@@ -599,6 +599,24 @@ function igneSatiri(i) {
   };
 }
 
+// Mantar pano bütçesi (14 Ara, Fatoş + Tuna): pano notları her YZ sorusuna eklenir.
+// En yeni notlar bütçe dolana kadar tam gider; sığmayan eski notlar kısa ve işaretli gider,
+// PANO_ADET'ten sonrakiler hiç gitmez. Aynı hesap ekranda da gösterilir (yz: tam | kisa | yok).
+export const PANO_BUTCE = 4000;
+const PANO_KISA = 160;
+const PANO_ADET = 8;
+export const PANO_KISA_ISARET = '… (devamı panoda)';
+export function panoButcesi(igneler) {
+  let kalan = PANO_BUTCE;
+  return (igneler || []).map((i, n) => {
+    const tam = String(i.metin || '').replace(/\s+/g, ' ').trim();
+    if (n >= PANO_ADET) return { ...i, yz: 'yok', yzMetin: null };
+    if (tam.length <= kalan) { kalan -= tam.length; return { ...i, yz: 'tam', yzMetin: tam }; }
+    kalan = Math.max(0, kalan - PANO_KISA);
+    return { ...i, yz: 'kisa', yzMetin: tam.slice(0, PANO_KISA) + PANO_KISA_ISARET };
+  });
+}
+
 export async function igneleriGetir(sayfa) {
   const hane = HANE[sayfa] || [sayfa];
   const s = await wixData.query(IGNE).hasSome('sayfa', hane).limit(200).find(SA);
