@@ -163,6 +163,7 @@ export async function durumMetni(sayfa, simdi = new Date()) {
   const tumB = acikIsler.filter((k) => k.kategori === 'B' && acik(k));
   const bIsleri = modulMu ? tumB.filter((k) => k.modul === sayfa) : tumB;
   const digerB = tumB.length - bIsleri.length;
+  const bakilacak = kararlar.gecerli.filter((k) => k.bakis && k.bakis <= bugun).length;
   const modulAdi = { icerik: 'İçerik', gorunurluk: 'Görünürlük' };
   // Geciken iş açıkça işaretlenir (Açık işler 48, 18 Kas): YZ "bitiş" tarihini bugünle kendisi kıyaslamasın.
   const gecikti = (k) => k.termin && String(k.termin) < bugun;
@@ -189,7 +190,7 @@ export async function durumMetni(sayfa, simdi = new Date()) {
     // 000058: kararın "ne zaman bakarız" tarihi; günü gelince YZ bir kez sorar (işe yaradı mı, sürsün mü).
     ...(kararlar.gecerli.length ? kararlar.gecerli.map((k) => `- ${k.baslik}${k.aciklama ? ` (${k.aciklama})` : ''}${k.bakis && !modulMu ? (k.bakis <= bugun ? ` · BAKMA ZAMANI GELDİ (${k.bakis}): kullanıcıya bir kez sor, işe yaradı mı, sürsün mü` : ` · bakış tarihi ${k.bakis}`) : ''}`) : ['- (henüz yok)']),
     kararlar.oneriler.length && !modulMu ? `Onay bekleyen öneriler: ${kararlar.oneriler.map((k) => k.baslik).join(' | ')}` : '',
-    modulMu ? '(Onay bekleyen ve bakma zamanı gelen kararları masa izler, sen görmüyorsun: "bekleyen karar yok" deme, kendiliğinden söz etme; sorulursa Pazarlama masasına yönlendir.)' : '',
+    modulMu ? `Masada bekleyenler: onay bekleyen karar önerisi ${kararlar.oneriler.length}, bakma zamanı gelen karar ${bakilacak}. (Bunları masa izler; kendiliğinden söz etme. Bekleyen karar sorulursa bu iki sayıyı söyle, ayrıntısı için Pazarlama masasına yönlendir.)` : '',
     '',
     `${modulMu ? `Açık ${modulAdi[sayfa]} işleri` : 'Açık Pazarlama (B) işleri'}${gecikenB ? ` (${gecikenB} tanesi gecikmiş)` : ''}:`,
     ...(bIsleri.length ? bIsleri.slice(0, 30).map(isSatiri) : ['- (yok)']),
