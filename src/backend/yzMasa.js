@@ -157,7 +157,12 @@ export async function durumMetni(sayfa, simdi = new Date()) {
     haftalikRitim(kural)
   ]);
   const acik = (k) => k.status !== 'tamamlandi' && k.status !== 'iptal';
-  const bIsleri = acikIsler.filter((k) => k.kategori === 'B' && acik(k));
+  // Modül YZ'si yalnızca kendi modülünün işlerini görür (22 Ara; test sitesinde İçerik'in ilk notu
+  // masanın işinden ve bakma zamanı gelen karardan söz etmişti). Masa YZ'si hepsini görür.
+  const modulMu = sayfa === 'icerik' || sayfa === 'gorunurluk';
+  const tumB = acikIsler.filter((k) => k.kategori === 'B' && acik(k));
+  const bIsleri = modulMu ? tumB.filter((k) => k.modul === sayfa) : tumB;
+  const digerB = tumB.length - bIsleri.length;
   const modulAdi = { icerik: 'İçerik', gorunurluk: 'Görünürlük' };
   // Geciken iş açıkça işaretlenir (Açık işler 48, 18 Kas): YZ "bitiş" tarihini bugünle kendisi kıyaslamasın.
   const gecikti = (k) => k.termin && String(k.termin) < bugun;
@@ -171,7 +176,7 @@ export async function durumMetni(sayfa, simdi = new Date()) {
 
   const satirlar = [
     // Saat de verilir (000067/000091): akşam açılan sayfada "günaydın" denmesin.
-    `Bugün: ${uzunTarih(bugun)} (${bugun}), saat ${saatTR(simdi)} (Türkiye saati). Haftanın kalan günleri: ${hafta.gunler.filter((g) => g >= bugun).map((g) => (g === bugun ? `${gunAdi(g)} (bugün)` : gunAdi(g))).join(', ') || '(yok)'}.`,
+    `Bugün: ${uzunTarih(bugun)} (${bugun}), saat ${saatTR(simdi)} (Türkiye saati; selamı buna göre seç, saati cevapta söyleme). Haftanın kalan günleri: ${hafta.gunler.filter((g) => g >= bugun).map((g) => (g === bugun ? `${gunAdi(g)} (bugün)` : gunAdi(g))).join(', ') || '(yok)'}.`,
     tempo.evre === 'hazirlik' && tempo.strateji
       ? `Evre: HAZIRLIK (HAP bitene kadar). Kurulum bu ay ${tempo.buAy}, geçen ay ${tempo.gecenAy} (bilgi; alarm konusu değil). Strateji ölçüsü ${tempo.strateji.baslangic}'den beri: anket ${tempo.strateji.anket}/${tempo.strateji.anketHedef} (${tempo.strateji.anketSon}'a kadar), KN formu ${tempo.strateji.kn}/${tempo.strateji.knHedef} (${tempo.strateji.knSon}'a kadar).`
       : tempo.evre === 'hazirlik'
@@ -182,11 +187,12 @@ export async function durumMetni(sayfa, simdi = new Date()) {
     '',
     'Geçerli masa kararları:',
     // 000058: kararın "ne zaman bakarız" tarihi; günü gelince YZ bir kez sorar (işe yaradı mı, sürsün mü).
-    ...(kararlar.gecerli.length ? kararlar.gecerli.map((k) => `- ${k.baslik}${k.aciklama ? ` (${k.aciklama})` : ''}${k.bakis ? (k.bakis <= bugun ? ` · BAKMA ZAMANI GELDİ (${k.bakis}): kullanıcıya bir kez sor, işe yaradı mı, sürsün mü` : ` · bakış tarihi ${k.bakis}`) : ''}`) : ['- (henüz yok)']),
-    kararlar.oneriler.length ? `Onay bekleyen öneriler: ${kararlar.oneriler.map((k) => k.baslik).join(' | ')}` : '',
+    ...(kararlar.gecerli.length ? kararlar.gecerli.map((k) => `- ${k.baslik}${k.aciklama ? ` (${k.aciklama})` : ''}${k.bakis && !modulMu ? (k.bakis <= bugun ? ` · BAKMA ZAMANI GELDİ (${k.bakis}): kullanıcıya bir kez sor, işe yaradı mı, sürsün mü` : ` · bakış tarihi ${k.bakis}`) : ''}`) : ['- (henüz yok)']),
+    kararlar.oneriler.length && !modulMu ? `Onay bekleyen öneriler: ${kararlar.oneriler.map((k) => k.baslik).join(' | ')}` : '',
     '',
-    `Açık Pazarlama (B) işleri${gecikenB ? ` (${gecikenB} tanesi gecikmiş)` : ''}:`,
+    `${modulMu ? `Açık ${modulAdi[sayfa]} işleri` : 'Açık Pazarlama (B) işleri'}${gecikenB ? ` (${gecikenB} tanesi gecikmiş)` : ''}:`,
     ...(bIsleri.length ? bIsleri.slice(0, 30).map(isSatiri) : ['- (yok)']),
+    ...(modulMu && digerB ? [`(Masanın ve öteki modülün ${digerB} açık işi daha var; ayrıntısını görmüyorsun, kendiliğinden söz etme. Kullanıcı sorarsa Pazarlama masasına yönlendir.)`] : []),
     '',
     `Bu haftanın içerikleri (${hafta.hafta} haftası):`,
     ...(hafta.icerikler.length ? hafta.icerikler.map((c) => `- ${gunAdi(c.tarih)} ${kisaTarih(c.tarih)} ${c.saat || ''} · ${c.kanal}${c.etiket ? ` (${c.etiket})` : ''} · ${c.baslik} · ${c.durumEtiketi}`) : ['- (planlanmış içerik yok)']),

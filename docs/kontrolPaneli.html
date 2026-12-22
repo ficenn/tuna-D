@@ -674,10 +674,11 @@ window.HAP = { secenekler: null };
     var liste = filtrelenmis();
     var acik = veri.isler.filter(function (i) { return i.acik; });
     var acilSay = acik.filter(function (i) { return i.aciliyet === 'acil'; }).length;
-    // Başlıktaki sayaç: Silinenler'de silinen iş sayısı, diğer görünümlerde açık iş sayısı (000055).
-    var silinenGorunum = filtre.kapsam === 'silinen', sayacSayi = silinenGorunum ? (veri.silinenler || []).length : acik.length;
+    // Başlıktaki sayaç: Silinenler'de silinen, Arşiv'de kapanan (22 Ara), diğer görünümlerde açık iş sayısı (000055).
+    var silinenGorunum = filtre.kapsam === 'silinen', arsivGorunum = filtre.kapsam === 'arsiv';
+    var sayacSayi = silinenGorunum ? (veri.silinenler || []).length : arsivGorunum ? veri.isler.length - acik.length : acik.length;
     $('acikSayi').textContent = sayacSayi; $('acikSayi').hidden = false;
-    $('acikSayi').title = sayacSayi + (silinenGorunum ? ' silinen iş' : ' açık iş');
+    $('acikSayi').title = sayacSayi + (silinenGorunum ? ' silinen iş' : arsivGorunum ? ' kapanan iş' : ' açık iş');
     $('acilSayi').textContent = acilSay ? '· ' + acilSay : '';
     var sayfaSayisi = Math.max(1, Math.ceil(liste.length / SAYFA_BOYU));
     if (sayfa > sayfaSayisi) sayfa = sayfaSayisi;
