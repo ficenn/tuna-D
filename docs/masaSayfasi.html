@@ -1485,7 +1485,7 @@ button.git:hover{text-decoration:underline}
       '<button type="button" class="igne-dugme" id="igneDugme" title="Yazdığını ya da son YZ yanıtını iğneler">' + esc(T.igne) + '</button>' +
       '<button type="submit" id="gonderDugme"' + (yzMesgul ? ' disabled' : '') + '>' + esc(T.gonder) + '</button></form>' +
       '<p class="yz-alt-yazi">' + esc(T.yzAltYazi) + '</p>' +
-      '<p class="kucuk">' + esc(T.igneNot) + (k.etkin ? ' Bu ay ≈ ' + k.buAyTL.toLocaleString('tr-TR') + ' / ' + k.aylikSinirTL + ' TL.' : '') + '</p></section>';
+      '<p class="kucuk">' + esc(T.igneNot) + (k.etkin && k.sinirSabit === false ? ' Bu ay ≈ ' + k.buAyTL.toLocaleString('tr-TR') + ' / ' + k.aylikSinirTL + ' TL.' : '') + '</p></section>';
   }
   var YZ_GORUNEN = [];
 
@@ -1690,6 +1690,12 @@ button.git:hover{text-decoration:underline}
       '<div class="duzen"><div class="ana-kolon">' + (bos ? rehberBlok('yonetim') : '') + sk + '</div><aside class="yan-kolon">' + tanitBlok('yonetim') + '</aside></div>';
   }
 
+  // Psikolog sitelerinde TL yerine aylık kotanın yüzdesi (Tuna, 22 Ara). Az da olsa kullanım varsa %0 yazmaz.
+  function kotaYuzde(y) {
+    var o = y.aylikSinirTL > 0 ? y.buAyTL / y.aylikSinirTL * 100 : 0;
+    return '%' + (y.sinirDoldu ? 100 : o > 0 && o < 1 ? 1 : Math.min(99, Math.round(o)));
+  }
+
   // ===== Çizim =====
   function menuCiz() {
     var kod = VERI ? VERI.masa.kod : null;
@@ -1722,8 +1728,8 @@ button.git:hover{text-decoration:underline}
     if (sd) sd.hidden = !VERI.sssVar;
     var y = VERI.yz;
     $('menuYz').innerHTML = (y.etkin
-      ? '<span><b class="acik">● Açık</b> · bu ay ≈ ' + y.buAyTL.toLocaleString('tr-TR') + ' / ' + y.aylikSinirTL + ' TL</span><span>' + y.buAyIstek + ' istek' + (y.sinirDoldu ? ' · <b style="color:var(--kirmizi)">sınır doldu</b>' : '') + '</span>'
-      : '<span><b class="kapali">○ Kapalı</b> · aylık sınır ' + y.aylikSinirTL + ' TL</span>') +
+      ? (y.sinirSabit === false ? '<span><b class="acik">● Açık</b> · bu ay ≈ ' + y.buAyTL.toLocaleString('tr-TR') + ' / ' + y.aylikSinirTL + ' TL</span><span>' + y.buAyIstek + ' istek' : '<span><b class="acik">● Açık</b></span><span>bu ay kullanılan: ' + kotaYuzde(y)) + (y.sinirDoldu ? ' · <b style="color:var(--kirmizi)">sınır doldu</b>' : '') + '</span>'
+      : '<span><b class="kapali">○ Kapalı</b>' + (y.sinirSabit === false ? ' · aylık sınır ' + y.aylikSinirTL + ' TL' : '') + '</span>') +
       '<button type="button" data-yz-ayar>' + (y.etkin ? 'Ayarlar' : 'Etkinleştir') + '</button>';
   }
 
@@ -2024,7 +2030,7 @@ button.git:hover{text-decoration:underline}
     var y = VERI.yz;
     var tlYok = y.sinirSabit !== false;   // 11 Ara (Fatoş): psikolog sitelerinde TL ve token gösterilmez
     var ozet = tlYok
-      ? '<p class="tam ozet" style="margin:0">YZ açıkken sorularına yanıt verir. Bu ay: ' + y.buAyIstek + ' yanıt. Günde en çok ' + (y.gunlukSinir || 40) + ' soru sorabilirsin; aylık kota dolarsa yeni ayda kendiliğinden yeniden açılır.' + (y.sinirDoldu ? ' <b>Bu ayın kotası doldu.</b>' : '') + '</p>'
+      ? '<p class="tam ozet" style="margin:0">YZ açıkken sorularına yanıt verir. Bu ayki kotanın ' + kotaYuzde(y) + ' kadarı kullanıldı (' + y.buAyIstek + ' yanıt). Günde en çok ' + (y.gunlukSinir || 40) + ' soru sorabilirsin; aylık kota dolarsa yeni ayda kendiliğinden yeniden açılır.' + (y.sinirDoldu ? ' <b>Bu ayın kotası doldu.</b>' : '') + '</p>'
       : null;
     formAc("Masa YZ'si", ozet ? ozet + alan('Durum', secim('etkin', [['1', 'Açık'], ['0', 'Kapalı']], y.etkin ? '1' : '0')) + alan('Kişi başı günlük soru', girdi('gunluk', y.gunlukSinir || 40, 'number', ' min="5" max="500"')) : ('<p class="tam ozet" style="margin:0">YZ etkinleştirilince sorulara yanıt verir. Her yanıtın tahmini maliyeti token sayısından hesaplanır; ay içinde sınıra ulaşınca kendiliğinden durur. Bu ay: ' + y.buAyIstek + ' istek, ≈ ' + y.buAyTL.toLocaleString('tr-TR') + ' TL.' +
       (y.ortGirdiToken ? ' İstek başına ortalama ≈ ' + y.ortGirdiToken.toLocaleString('tr-TR') + ' token okunuyor (en büyük ' + y.enBuyukGirdi.toLocaleString('tr-TR') + '); bu sayı aylar içinde hızla büyürse bağlam şişiyor demektir.' : '') + '</p>' +
