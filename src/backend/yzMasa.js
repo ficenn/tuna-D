@@ -189,6 +189,7 @@ export async function durumMetni(sayfa, simdi = new Date()) {
     // 000058: kararın "ne zaman bakarız" tarihi; günü gelince YZ bir kez sorar (işe yaradı mı, sürsün mü).
     ...(kararlar.gecerli.length ? kararlar.gecerli.map((k) => `- ${k.baslik}${k.aciklama ? ` (${k.aciklama})` : ''}${k.bakis && !modulMu ? (k.bakis <= bugun ? ` · BAKMA ZAMANI GELDİ (${k.bakis}): kullanıcıya bir kez sor, işe yaradı mı, sürsün mü` : ` · bakış tarihi ${k.bakis}`) : ''}`) : ['- (henüz yok)']),
     kararlar.oneriler.length && !modulMu ? `Onay bekleyen öneriler: ${kararlar.oneriler.map((k) => k.baslik).join(' | ')}` : '',
+    modulMu ? '(Onay bekleyen ve bakma zamanı gelen kararları masa izler, sen görmüyorsun: "bekleyen karar yok" deme, kendiliğinden söz etme; sorulursa Pazarlama masasına yönlendir.)' : '',
     '',
     `${modulMu ? `Açık ${modulAdi[sayfa]} işleri` : 'Açık Pazarlama (B) işleri'}${gecikenB ? ` (${gecikenB} tanesi gecikmiş)` : ''}:`,
     ...(bIsleri.length ? bIsleri.slice(0, 30).map(isSatiri) : ['- (yok)']),
@@ -481,7 +482,7 @@ export async function eskiYzMesajlariniSil(simdi = new Date()) {
 // Zamanlanmış iş yok: sayfa günün ilk açılışında notu ister (YZ etkinse,
 // sınır dolmadıysa). Not o gün sohbetin başında durur; gidilmeyen sayfa için
 // YZ çağrılmaz, para harcanmaz. Kayıt (tur 'sabah') bir gün sonra silinir (000091).
-export const SABAH_SORUSU = 'Günün ilk notunu yaz: ekip arkadaşına güne başlarken söyleyeceğin gibi, birkaç doğal cümle. Bu sayfanın bugünkü durumuna bak; bugün için en fazla iki şey söyle (günü gelen ya da gecikmiş işler, bekleyen kararlar). Yapılacak bir şey varsa nereden başlanacağını öner; yoksa kısa bir selam yeter. Başlık ya da madde kullanma. Saat sabah değilse "günaydın" deme.';
+export const SABAH_SORUSU = (sayfa) => `Günün ilk notunu yaz: ekip arkadaşına güne başlarken söyleyeceğin gibi, birkaç doğal cümle. Bu sayfanın bugünkü durumuna bak; bugün için en fazla iki şey söyle (günü gelen ya da gecikmiş işler${sayfa === 'icerik' || sayfa === 'gorunurluk' ? '' : ', bekleyen kararlar'}). Yapılacak bir şey varsa nereden başlanacağını öner; yoksa kısa bir selam yeter. Başlık ya da madde kullanma. Saat sabah değilse "günaydın" deme.`;
 
 function gunBasi(simdi) {
   return new Date(`${gunTR(simdi)}T00:00:00+03:00`);
@@ -499,7 +500,7 @@ export async function sabahNotuIste(sayfa, aktor, simdi = new Date()) {
   const bekleyen = notlar.find((x) => x.durum === 'bekliyor');
   if (bekleyen) return { istekId: bekleyen._id };
   if (notlar.some((x) => x.durum === 'tamam')) return { var: true };
-  return masaYzSor(sayfa, SABAH_SORUSU, [], aktor || { tur: 'sistem', kim: 'Günün ilk notu' }, simdi, { tur: 'sabah' });
+  return masaYzSor(sayfa, SABAH_SORUSU(sayfa), [], aktor || { tur: 'sistem', kim: 'Günün ilk notu' }, simdi, { tur: 'sabah' });
 }
 
 function saatTR(d) {
