@@ -1934,7 +1934,7 @@ button.git:hover{text-decoration:underline}
   // ilk görüşme; tuna:D'de anket ve KN de. Veri gelmezse eski (tuna:D) liste.
   var ISTAT_VARSAYILAN = [{ alan: 'yayin', etiket: 'Yayın (yapılan)', kisa: 'Yayın' }, { alan: 'yayinPlan', etiket: 'Planlanan yayın', kisa: 'Plan' },
     { alan: 'kaydetme', etiket: 'Kaydetme + paylaşma', kisa: 'Kaydetme + paylaşma' }, { alan: 'dm', etiket: 'DM / soru', kisa: 'DM / soru' },
-    { alan: 'anket', etiket: 'Anket cevabı (yalnızca Netlify anketi)', kisa: 'Anket (Netlify)' }, { alan: 'kn', etiket: 'KN formu', kisa: 'KN formu' }];
+    { alan: 'anket', etiket: 'Anket cevabı (yalnızca Netlify anketi)', kisa: 'Anket (Netlify)' }, { alan: 'linkedinAnket', etiket: 'LinkedIn anket oyu', kisa: 'Anket (LinkedIn)' }, { alan: 'kn', etiket: 'KN formu', kisa: 'KN formu' }];
   function istatAlanlari() { return (VERI && VERI.istatAlanlari) || ISTAT_VARSAYILAN; }
   function istatSutunlari() { return istatAlanlari().filter(function (a) { return a.alan !== 'yayinPlan'; }); }
   function istatDeger(s, a) {

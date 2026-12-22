@@ -12,7 +12,7 @@
 //   Igneler             sayfa | metin | kaynak | hedef (karar, fikir, pano) | kimEkledi | bagliKayit | tarih
 //   Icerikler           baslik | tarih (YYYY-MM-DD, fikirde boş) | saat | kanal | durum (fikir,
 //                       planlandi, yayinda) | not | etiket | sorumlu
-//   HaftalikIstatistik  hafta (Pazartesi) | yayin | yayinPlan | kaydetme | dm | anket | kn | giren
+//   HaftalikIstatistik  hafta (Pazartesi) | yayin | yayinPlan | kaydetme | dm | anket | linkedinAnket | kn | giren
 //   Kanallar            kanal | rol | durum (guncel, bekliyor, kontrol) | not | sira | sinif
 //   HapAyarlari         _id 'yz' (etkin, aylikSinirTL), 'tempo' (esik, hedef, birim, kaynak,
 //                       elleDeger), 'rehber-<sayfa>' (tamam[])
@@ -731,7 +731,7 @@ export async function icerikSil(id) {
 function istatSatiri(s) {
   return {
     id: s._id, hafta: s.hafta, yayin: s.yayin ?? null, yayinPlan: s.yayinPlan ?? null,
-    kaydetme: s.kaydetme ?? null, dm: s.dm ?? null, anket: s.anket ?? null, kn: s.kn ?? null,
+    kaydetme: s.kaydetme ?? null, dm: s.dm ?? null, anket: s.anket ?? null, linkedinAnket: s.linkedinAnket ?? null, kn: s.kn ?? null,
     gorusme: s.gorusme ?? null, giren: s.giren || null
   };
 }

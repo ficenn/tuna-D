@@ -20,7 +20,8 @@ const ISTAT_TUNAD = [
   { alan: 'yayinPlan', etiket: 'Planlanan yayın', kisa: 'Plan' },
   { alan: 'kaydetme', etiket: 'Kaydetme + paylaşma', kisa: 'Kaydetme + paylaşma' },
   { alan: 'dm', etiket: 'DM / soru', kisa: 'DM / soru' },
-  { alan: 'anket', etiket: 'Anket cevabı (yalnızca Netlify anketi)', kisa: 'Anket (Netlify)' }, // 000073: LinkedIn oyları girilmez
+  { alan: 'anket', etiket: 'Anket cevabı (yalnızca Netlify anketi)', kisa: 'Anket (Netlify)' }, // 000073: strateji ölçüsüne yalnızca bu sayılır
+  { alan: 'linkedinAnket', etiket: 'LinkedIn anket oyu', kisa: 'Anket (LinkedIn)' }, // 000073 (Fatoş, 21 Ara): ayrı izlenir, tempoya karışmaz
   { alan: 'kn', etiket: 'KN formu', kisa: 'KN formu' }
 ];
 const ISTAT_PSIKOLOG = [
