@@ -1787,7 +1787,7 @@ button.git:hover{text-decoration:underline}
     DEVIR[d.hedef] = { kaynak: d.kaynak, hedef: d.hedef, konusma: konusma };
     var metin = (konusma.length ? yzAd + ' ile son konuşman (' + konusma.length + ' mesaj) bu masaya taşındı; masa YZ\'si onu ilk sorunla birlikte okuyacak. ' : 'Sorun ' + ad + ' sayfasından taşındı. ') +
       (d.soru ? 'Sorunu aşağıya yazdım; istersen düzelt, sonra gönder.' : 'Masaya ne sormak istediğini aşağıya yaz.');
-    sohbetDizisi(d.hedef).push({ rol: 'yz', kim: ad + '\'ten taşındı · ' + saat(), metin: metin, tur: 'devir', sistem: true, eylem: [{ et: 'Taşımayı bırak', devirBirak: d.hedef }] });
+    sohbetDizisi(d.hedef).push({ rol: 'yz', kim: ad + '\'ten taşındı · ' + saat(), metin: metin, tur: 'devir', sistem: true, eylem: [{ et: 'Vazgeç', devirBirak: d.hedef }] });
     return d.soru || '';
   }
   function devirKullanildi(kod) {

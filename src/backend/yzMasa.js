@@ -142,6 +142,14 @@ function ayDegeri(n, girildi) {
   return girildi === false ? 'girilmedi (sayı bilinmiyor, 0 sayma)' : n;
 }
 
+// Sayı girilmişse bu açıkça yazılır (25 Ara): "Tempo (seans): … Bu ay 5" satırını gören masa YZ'si
+// bir cevapta "bu alan boş", ötekinde "seans sayın 5" demişti.
+export function ayCumlesi(tempo) {
+  const buAy = ayDegeri(tempo.buAy, tempo.buAyGirildi), gecen = ayDegeri(tempo.gecenAy, tempo.gecenAyGirildi);
+  const var_ = tempo.buAyGirildi !== false;
+  return `Bu ayın ${tempo.birim} sayısı: ${buAy}${var_ ? ' (kayıtta; "boş" ya da "girilmemiş" deme)' : ''}. Geçen ayın ${tempo.birim} sayısı: ${gecen}.`;
+}
+
 export async function durumMetni(sayfa, simdi = new Date()) {
   const bugun = gunTR(simdi);
   const kural = await profilKurallari();
@@ -183,7 +191,7 @@ export async function durumMetni(sayfa, simdi = new Date()) {
       : tempo.evre === 'hazirlik'
         // Psikologda açılış hazırlığı (26 Kas): strateji ölçüsü yok, alarm yok.
         ? `Evre: AÇILIŞ HAZIRLIĞI (işletme açılmaya hazırlanıyor; alarm yok, seans sayısı Eşik'le karşılaştırılmaz). Seans bu ay ${ayDegeri(tempo.buAy, tempo.buAyGirildi)}, geçen ay ${ayDegeri(tempo.gecenAy, tempo.gecenAyGirildi)} (bilgi).`
-        : `Tempo (${tempo.birim}): ${tempo.etiket}. Bu ay ${ayDegeri(tempo.buAy, tempo.buAyGirildi)}, geçen ay ${ayDegeri(tempo.gecenAy, tempo.gecenAyGirildi)}. Eşik ayda ${tempo.esik}, Hedef ayda ${tempo.hedef} (Hedef'e 3 ay üst üste Eşik aşılınca geçilir; şu an ${tempo.esikAsilanAy}/3).` + gelirMetni(tempo),
+        : `Tempo: ${tempo.etiket}. ${ayCumlesi(tempo)} Eşik ayda ${tempo.esik}, Hedef ayda ${tempo.hedef} (Hedef'e 3 ay üst üste Eşik aşılınca geçilir; şu an ${tempo.esikAsilanAy}/3).` + gelirMetni(tempo),
     ...(kural.kn ? [`Açık ticari iş (A/KN): ${ticariAcik} (ayrıntı verilmez).`] : []),
     '',
     'Geçerli masa kararları:',
@@ -247,6 +255,12 @@ function gelirMetni(tempo) {
   return par.join('');
 }
 
+// Masa metninde "# Yalnız masa:" başlığından sonrası modüllere gitmez (25 Ara; analiz dersini okuyan
+// Görünürlük, yorumu masaya bırakmak yerine kendisi yapıyordu).
+export function modulIcinMasaMetni(metinTam) {
+  return String(metinTam || '').split(/^# Yalnız masa:/m)[0].trimEnd();
+}
+
 export function sistemMetni(sayfa, katmanlar, durum, evre = 'olcum') {
   const t = YZ_SAYFALARI[sayfa];
   // Modül YZ'leri (İçerik, Görünürlük) masa metnini de okur. 11 Ara K-1 testinde İçerik YZ'si
@@ -258,7 +272,7 @@ export function sistemMetni(sayfa, katmanlar, durum, evre = 'olcum') {
     ? [...katmanlar.filter((k) => k.katman !== 'masa'), ...katmanlar.filter((k) => k.katman === 'masa')]
     : katmanlar;
   const katmanMetni = sirali.map((k) => (modulMu && k.katman === 'masa')
-    ? `### Bilgi için: ${k.baslik} (sürüm ${k.surum || 1})\nBu metin Pazarlama masasının YZ'si içindir; buradaki "sen" masa YZ'sidir, sen değilsin. Masanın kararlarını, sınırlarını ve iş bölümünü anlamak için oku. Senin görevin yukarıdaki kendi modül metnindedir; bu metindeki "taslağı ben yazmam", "bu İçerik'in işi" gibi cümleler sana değil masaya aittir.\n${k.metin}`
+    ? `### Bilgi için: ${k.baslik} (sürüm ${k.surum || 1})\nBu metin Pazarlama masasının YZ'si içindir; buradaki "sen" masa YZ'sidir, sen değilsin. Masanın kararlarını, sınırlarını ve iş bölümünü anlamak için oku. Senin görevin yukarıdaki kendi modül metnindedir; bu metindeki "taslağı ben yazmam", "bu İçerik'in işi" gibi cümleler sana değil masaya aittir.\n${modulIcinMasaMetni(k.metin)}`
     : `### ${k.baslik} (sürüm ${k.surum || 1})\n${k.metin}`).join('\n\n');
   // Taslak kuralı (Tuna, 11 Ara): İçerik'te varsayılan iskelet + hitap sorusu + tam metin teklifi;
   // açıkça tam metin istenirse soru yok, varsayımla yazılır. Diğer YZ'lerde eski kural.
@@ -445,6 +459,19 @@ async function siteninModeli() {
 // Gemini'nin paketi okunamadıysa (16 Kas GB) ekranda yalnızca bu cümle görünür.
 export const OKUNAMADI = 'Cevabı okuyamadım, tekrar dener misin?';
 
+// Model bazen cevabın sonuna kendi biçim etiketlerini yazıyor (25 Ara 11:59: "</metin>" ve
+// "<parameter name="kararOnerisi">null"). İlk etiketten sonrası atılır.
+export function kalintiTemizle(ham) {
+  if (ham == null) return ham;
+  const s = String(ham).replace(/^\s*<metin>\s*/i, '');
+  const i = s.search(/<\/?(?:[a-z]+:)?(?:metin|parameter|invoke|function_calls|kararOnerisi|isOnerisi)\b[^>]*>?/i);
+  return (i < 0 ? s : s.slice(0, i)).trimEnd();
+}
+function oneriTemizle(ham) {
+  const s = kalintiTemizle(ham);
+  return s == null || /^\s*(null)?\s*$/i.test(s) ? null : s;
+}
+
 export async function masaYzSonucuKaydet(govde) {
   const id = String(govde && govde.istekId || '');
   let k = null;
@@ -456,7 +483,7 @@ export async function masaYzSonucuKaydet(govde) {
   const kisalt = (s, n) => (s == null ? null : String(s).slice(0, n) || null);
   const yeni = govde.hata
     ? { ...k, durum: 'hata', neden: govde.neden === 'okunamadi' ? OKUNAMADI : (kisalt(govde.neden, 300) || 'YZ yanıt veremedi.') }
-    : { ...k, durum: 'tamam', yanit: kisalt(govde.metin, 6000) || '', kararOnerisi: kisalt(govde.kararOnerisi, 300), isOnerisi: kisalt(govde.isOnerisi, 300) };
+    : { ...k, durum: 'tamam', yanit: kisalt(kalintiTemizle(govde.metin), 6000) || '', kararOnerisi: kisalt(oneriTemizle(govde.kararOnerisi), 300), isOnerisi: kisalt(oneriTemizle(govde.isOnerisi), 300) };
   await wixData.update(MESAJ, yeni, SA);
   return { kaydedildi: true };
 }
