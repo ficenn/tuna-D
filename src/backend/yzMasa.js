@@ -188,6 +188,10 @@ export async function durumMetni(sayfa, simdi = new Date()) {
     `Bugün: ${uzunTarih(bugun)} (${bugun}), saat ${saatTR(simdi)} (Türkiye saati; selamı buna göre seç, saati cevapta söyleme). Haftanın kalan günleri: ${hafta.gunler.filter((g) => g >= bugun).map((g) => (g === bugun ? `${gunAdi(g)} (bugün)` : gunAdi(g))).join(', ') || '(yok)'}.`,
     tempo.evre === 'hazirlik' && tempo.strateji
       ? `Evre: HAZIRLIK (HAP bitene kadar). Kurulum bu ay ${tempo.buAy}, geçen ay ${tempo.gecenAy} (bilgi; alarm konusu değil). Strateji ölçüsü ${tempo.strateji.baslangic}'den beri: anket ${tempo.strateji.anket}/${tempo.strateji.anketHedef} (${tempo.strateji.anketSon}'a kadar), KN formu ${tempo.strateji.kn}/${tempo.strateji.knHedef} (${tempo.strateji.knSon}'a kadar).`
+      : modulMu
+        // Modül YZ'si seans, Eşik ve gelir bilgisini görmez (anayasa §5; 25 Ara, Görünürlük sorulmadan
+        // seans ve gelir yorumu yapmıştı).
+        ? `${tempo.evre === 'hazirlik' ? 'Evre: AÇILIŞ HAZIRLIĞI (işletme açılmaya hazırlanıyor). ' : ''}Seans sayısı, tempo, Eşik, Hedef ve gelir masanın konusudur; sende bu bilgi yok, kendiliğinden söz etme. Kullanıcı sorarsa "Masaya sor"a yönlendir.`
       : tempo.evre === 'hazirlik'
         // Psikologda açılış hazırlığı (26 Kas): strateji ölçüsü yok, alarm yok.
         ? `Evre: AÇILIŞ HAZIRLIĞI (işletme açılmaya hazırlanıyor; alarm yok, seans sayısı Eşik'le karşılaştırılmaz). Seans bu ay ${ayDegeri(tempo.buAy, tempo.buAyGirildi)}, geçen ay ${ayDegeri(tempo.gecenAy, tempo.gecenAyGirildi)} (bilgi).`
@@ -248,8 +252,8 @@ function gelirMetni(tempo) {
   const g = tempo.gelir;
   const tl = (n) => `${Number(n).toLocaleString('tr-TR')} TL`;
   const par = [];
-  if (g.buAy !== null) par.push(` Bu ay girilen net gelir ${tl(g.buAy)}${g.esikTL ? ` (TL Eşik ${tl(g.esikTL)}; ay bitmeden karşılaştırma yapma)` : ''}.`);
-  if (g.gecenAyUyumsuz) par.push(' Geçen ay seans sayısı Eşik\'i tuttu ama net gelir TL Eşik\'in altında kaldı: seans başına gelir düşmüş olabilir (indirim, iade, ücret değişikliği). Bunu sakin bir bulgu olarak söyle, nedenini sor.');
+  if (g.buAy !== null) par.push(` Bu ay girilen net gelir ${tl(g.buAy)}${g.esikTL ? ` (gelir eşiği ${tl(g.esikTL)}, seans Eşik'inden ayrı; ay bitmeden karşılaştırma yapma)` : ''}.`);
+  if (g.gecenAyUyumsuz) par.push(` İki ayrı ölçü var: seans Eşik'i (seans sayısı) ve gelir eşiği (TL). Geçen ay seans Eşik'i tutuldu ama net gelir, gelir eşiğinin (${tl(g.esikTL)}) altında kaldı. Söylersen "gelir eşiği" de, yalnızca "Eşik" deme: seans başına gelir düşmüş olabilir (indirim, iade, ücret değişikliği). Bunu sakin bir bulgu olarak söyle, nedenini sor.`);
   const not = tempo.elle && tempo.elle.buAy && tempo.elle.buAy.not;
   if (not) par.push(` Bu ayın notu: "${not}".`);
   return par.join('');
