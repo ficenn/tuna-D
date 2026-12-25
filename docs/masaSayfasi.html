@@ -994,7 +994,7 @@ button.git:hover{text-decoration:underline}
       kalp: 'İşletmenin kalbi',
       modul: 'Modül', kat: 'Kat',
       tani: 'Masayı tanı', taniAlt: 'Bu masa ne yapar, nasıl çalışır',
-      taniModul: 'Modülü tanı',
+      taniModul: 'Modülü tanı', taniAltModul: 'Bu modül ne yapar, nasıl çalışır',
       taniBos: 'Bu masanın tanıtım metni henüz yazılmadı.',
       girisNotu: "İşler Kontrol Paneli'nden girer; masaya gelen iş burada görünür.",
       isGirisi: 'İş girişi →',
@@ -1326,11 +1326,17 @@ button.git:hover{text-decoration:underline}
     var m = VERI.masa;
     var video = m.tanitimVideo ? '<div class="video-kap"><iframe src="' + esc(m.tanitimVideo) + '" title="' + esc(m.ad) + ' tanıtım videosu" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>' : '';
     var baslik = m.tur === 'modul' ? T.taniModul : T.tani;
-    return '<details class="kart" id="taniKart"><summary>' + esc(baslik) + ' <small>' + esc(T.taniAlt) + '</small></summary>' + video +
+    return '<details class="kart" id="taniKart"><summary>' + esc(baslik) + ' <small>' + esc(m.tur === 'modul' ? T.taniAltModul : T.taniAlt) + '</small></summary>' + video +
       '<div class="kart-ic">' + (m.kart ? '<p class="kart-metin">' + kalin(esc(m.kart)) + '</p>' : '<p class="kart-metin">' + esc(T.taniBos) + '</p>') + '</div></details>';
   }
 
   // 14 Ara: uzun not açılınca/kapanınca panonun kaydırması notun başına gelir (yan kolonda pano kısa ve kaydırmalı).
+  // Tanı kartı kapanınca video dursun (Fatoş, 25 Ara: ses sürüyordu). Çerçeve yenisiyle değişir; loading=lazy yüzünden yalnızca adresi yazmak kart açılana kadar beklerdi.
+  document.addEventListener('toggle', function (e) {
+    if (!e.target || e.target.id !== 'taniKart' || e.target.open) return;
+    var f = e.target.querySelector('.video-kap iframe');
+    if (f) f.replaceWith(f.cloneNode(false));
+  }, true);
   document.addEventListener('toggle', function (e) {
     var d = e.target;
     if (!d.classList || !d.classList.contains('igne-uzun')) return;
@@ -1787,7 +1793,7 @@ button.git:hover{text-decoration:underline}
     DEVIR[d.hedef] = { kaynak: d.kaynak, hedef: d.hedef, konusma: konusma };
     var metin = (konusma.length ? yzAd + ' ile son konuşman (' + konusma.length + ' mesaj) bu masaya taşındı; masa YZ\'si onu ilk sorunla birlikte okuyacak. ' : 'Sorun ' + ad + ' sayfasından taşındı. ') +
       (d.soru ? 'Sorunu aşağıya yazdım; istersen düzelt, sonra gönder.' : 'Masaya ne sormak istediğini aşağıya yaz.');
-    sohbetDizisi(d.hedef).push({ rol: 'yz', kim: ad + '\'ten taşındı · ' + saat(), metin: metin, tur: 'devir', sistem: true, eylem: [{ et: 'Taşımayı bırak', devirBirak: d.hedef }] });
+    sohbetDizisi(d.hedef).push({ rol: 'yz', kim: ad + '\'ten taşındı · ' + saat(), metin: metin, tur: 'devir', sistem: true, eylem: [{ et: 'Vazgeç', devirBirak: d.hedef }] });
     return d.soru || '';
   }
   function devirKullanildi(kod) {
